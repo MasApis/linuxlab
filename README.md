@@ -12,7 +12,8 @@
 > 📖 **Panduan Ramah Pemula:** Untuk penjelasan lengkap yang mudah dipahami orang awam (dilengkapi analogi, alur detail, penjelasan kode, dan FAQ), silakan baca **[DOKUMENTASI.md](DOKUMENTASI.md)**.  
 > 🛠️ **Panduan Arsitektur & Kode (Teknis):** Penjelasan mendalam struktur backend, frontend, service layer, integrasi terminal Docker, dan aliran data dapat dibaca di **[DOKUMENTASI_TEKNIS.md](DOKUMENTASI_TEKNIS.md)**.  
 > 🌐 **Panduan Hosting & Deployment:** Panduan langkah demi langkah menyewa VPS, setup domain, SSL HTTPS, Nginx, Docker, dan PM2 untuk publikasi dapat dibaca di **[PANDUAN_HOSTING.md](PANDUAN_HOSTING.md)**.  
-> 🎯 **Spesifikasi Kebutuhan Teknis:** Sumber kebenaran fitur (*Single Source of Truth*) dan aturan arsitektur tersedia di **[SPEC.md](SPEC.md)**.
+> 🎯 **Spesifikasi Kebutuhan Teknis:** Sumber kebenaran fitur (*Single Source of Truth*) dan aturan arsitektur tersedia di **[SPEC.md](SPEC.md)**.  
+> 📦 **Panduan Instalasi Lengkap (Git & ZIP):** Instruksi memasang dari repositori atau berkas ZIP, termasuk variabel wajib `.env`, Docker, dan troubleshooting: **[PANDUAN_INSTALASI.md](PANDUAN_INSTALASI.md)**.
 
 ---
 
