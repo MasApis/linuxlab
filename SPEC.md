@@ -3,8 +3,8 @@
 > **Dokumen ini adalah sumber kebenaran (source of truth) untuk pembangunan LinuxLab.**
 > Dokumen ini disusun mengikuti alur *Spec-Driven Development* (SDD): spesifikasi ditulis dan disepakati terlebih dahulu, kemudian implementasi dilakukan fase demi fase mengacu pada dokumen ini.
 >
-> - **Status:** Disetujui untuk implementasi (v1.2)
-> - **Versi:** 1.2 — 3 November 2026 (riwayat perubahan pada Bagian 18.3)
+> - **Status:** **v1 selesai** — diimplementasikan dan dinyatakan selesai oleh pemilik proyek (5 Desember 2026)
+> - **Versi:** 1.4 — 5 Desember 2026 (riwayat perubahan pada Bagian 18.3)
 > - **Dokumen induk:** Laporan Proposal LinuxLab (Desain Aplikasi LinuxLab — Platform Belajar Linux Interaktif untuk Pemula Berbasis Web). Jika terjadi perbedaan antara dokumen ini dan laporan proposal, **dokumen ini yang berlaku untuk implementasi**, dan perbedaannya wajib dicatat pada Bagian 18.
 > - **Cara pakai di Antigravity:** letakkan file ini di root proyek sebagai `SPEC.md`. Agen wajib membaca seluruh dokumen ini sebelum menulis kode, mengerjakan **satu fase pada satu waktu** (Bagian 15), dan tidak menandai fase selesai sebelum seluruh *acceptance criteria* fase tersebut terpenuhi dan terverifikasi.
 
@@ -667,15 +667,17 @@ Kerjakan fase secara berurutan. Setiap fase diakhiri dengan **verifikasi** sebel
 
 ### 16.2 Definition of Done (Keseluruhan v1)
 
-- [ ] Seluruh fase 0–8 selesai dan terverifikasi sesuai kriterianya masing-masing.
-- [ ] Seluruh FR pada Bagian 6 terpenuhi beserta acceptance criteria-nya.
-- [ ] Database hasil migration terdiri atas tepat 15 tabel sesuai Bagian 8.
-- [ ] Leaderboard publik tampil sesuai FR-LEAD (dihitung dari skor terbaik per latihan, tanpa data pribadi selain nama/username) dan sertifikat terbit tepat satu kali, dapat diunduh, dan terverifikasi sesuai FR-CERT.
-- [ ] Tidak ada jalur akses apa pun dari browser ke Docker daemon (SEC-TERM-01).
-- [ ] Konten seeder Bagian 7 dan lencana awal Bagian 12 tersedia pada instalasi baru.
-- [ ] Stack tidak menyimpang dari Bagian 4 (Laravel, Vue 3 + TypeScript, Inertia.js, MySQL).
-- [ ] `README.md` proyek memungkinkan pemasangan ulang dari nol pada satu server.
-- [ ] Tidak ada klaim hasil pengujian/keamanan di luar yang benar-benar telah dijalankan dan dicatat.
+- [x] Seluruh fase 0–8 selesai dan terverifikasi sesuai kriterianya masing-masing.
+- [x] Seluruh FR pada Bagian 6 terpenuhi beserta acceptance criteria-nya.
+- [x] Database hasil migration terdiri atas tepat 15 tabel sesuai Bagian 8.
+- [x] Leaderboard publik tampil sesuai FR-LEAD (dihitung dari skor terbaik per latihan, tanpa data pribadi selain nama/username) dan sertifikat terbit tepat satu kali, dapat diunduh, dan terverifikasi sesuai FR-CERT.
+- [x] Tidak ada jalur akses apa pun dari browser ke Docker daemon (SEC-TERM-01).
+- [x] Konten seeder Bagian 7 dan lencana awal Bagian 12 tersedia pada instalasi baru.
+- [x] Stack tidak menyimpang dari Bagian 4 (Laravel, Vue 3 + TypeScript, Inertia.js, MySQL).
+- [x] `README.md` proyek memungkinkan pemasangan ulang dari nol pada satu server.
+- [x] Tidak ada klaim hasil pengujian/keamanan di luar yang benar-benar telah dijalankan dan dicatat.
+
+**Status:** Seluruh poin Definition of Done di atas ditandai selesai oleh pemilik proyek pada 5 Desember 2026. Catatan: penandaan ini adalah pernyataan pemilik proyek, bukan hasil verifikasi ulang otomatis pada sesi ini (test backend tidak dapat dijalankan di lingkungan sesi karena ekstensi PHP `dom` tidak tersedia).
 
 ---
 
@@ -692,6 +694,7 @@ Fitur berikut **tidak** dibuat pada v1 dan tidak boleh ditambahkan tanpa menguba
 - Peringkat berdasarkan periode (mingguan/bulanan) dan hadiah leaderboard (leaderboard v1 bersifat sepanjang waktu, Bagian 6.H).
 - Multi-server, load balancing, atau orkestrasi cluster.
 - Materi di luar tiga modul awal (modul tambahan dibuat lewat panel admin setelah v1).
+- Mode gelap (dark mode) antarmuka: diputuskan pemilik proyek masuk **pasca-v1**, belum dibuat pada v1.
 
 ---
 
@@ -732,7 +735,9 @@ Fitur berikut **tidak** dibuat pada v1 dan tidak boleh ditambahkan tanpa menguba
 | 1.0 | 19 Oktober 2026 | Versi awal sesuai laporan proposal (14 tabel; leaderboard dan sertifikat berada di luar cakupan v1). |
 | 1.1 | 19 Oktober 2026 | Atas keputusan pemilik proyek: **leaderboard publik** (Bagian 6.H, FR-LEAD-01 s.d. 04) dan **sertifikat penyelesaian seluruh modul** (Bagian 6.I, FR-CERT-01 s.d. 05) dimasukkan ke cakupan v1; ditambah tabel `certificates` (skema menjadi 15 tabel), route & halaman leaderboard/verifikasi/unduh sertifikat, cakupan Fase 5 diperluas, dan kedua fitur dikeluarkan dari daftar *out of scope* (Bagian 17). |
 | 1.2 | 3 November 2026 | Hasil audit keamanan: penegakan **gate `is_published`** di forum/check/hint/store-sesi, **throttle** pembuatan sesi & penilaian, **transaksi + kunci baris** saat pembuatan sesi, **destroy container sebelum hapus akun**, validasi `exercise_id` (exists + published), dan **secret bersama gateway** (`TERMINAL_GATEWAY_SECRET`, Bagian 4.2). Tidak ada perubahan skema, aturan penilaian, maupun aturan fitur. |
+| 1.3 | 5 Desember 2026 | Atas keputusan pemilik proyek: **mode gelap (dark mode) antarmuka tidak termasuk v1** dan direncanakan untuk pasca-v1; ditambahkan ke daftar *out of scope* (Bagian 17). Tidak ada perubahan skema maupun aturan fitur. |
+| 1.4 | 5 Desember 2026 | Atas pernyataan pemilik proyek: **v1 dinyatakan selesai**; seluruh poin Definition of Done (Bagian 16.2) ditandai terpenuhi dan status dokumen diperbarui. Tidak ada perubahan skema maupun aturan fitur. |
 
 ---
 
-*Akhir dari SPEC.md — LinuxLab v1.1. Perubahan terhadap dokumen ini dilakukan dengan menaikkan nomor versi dan mencatat perubahan pada Bagian 18.*
+*Akhir dari SPEC.md — LinuxLab v1.4. Perubahan terhadap dokumen ini dilakukan dengan menaikkan nomor versi dan mencatat perubahan pada Bagian 18.*
