@@ -191,23 +191,23 @@ const formattedContent = computed(() => {
 
         <div class="py-6 space-y-6">
             <!-- Breadcrumbs -->
-            <nav class="flex items-center gap-2 text-xs sm:text-sm text-text-muted font-medium overflow-x-auto whitespace-nowrap">
-                <Link :href="route('dashboard')" class="hover:text-brand-primary-light transition-colors flex items-center gap-1">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm text-text-muted font-medium">
+                <Link :href="route('dashboard')" class="hover:text-brand-primary-light transition-colors flex items-center gap-1.5">
+                    <svg class="w-4 h-4 shrink-0 -translate-y-px" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
                     </svg>
                     <span>Beranda</span>
                 </Link>
-                <span class="text-text-dim">/</span>
+                <span class="text-text-dim select-none" aria-hidden="true">/</span>
                 <Link :href="route('modules.index')" class="hover:text-brand-primary-light transition-colors">
                     Modul
                 </Link>
-                <span class="text-text-dim">/</span>
+                <span class="text-text-dim select-none" aria-hidden="true">/</span>
                 <Link :href="route('modules.show', module.slug)" class="hover:text-brand-primary-light transition-colors">
                     {{ module.title }}
                 </Link>
-                <span class="text-text-dim">/</span>
-                <span class="text-ink font-semibold truncate">{{ lesson.title }}</span>
+                <span class="text-text-dim select-none" aria-hidden="true">/</span>
+                <span class="text-ink font-semibold truncate" aria-current="page">{{ lesson.title }}</span>
             </nav>
 
             <!-- Main Content Area: 2 Columns Grid -->
