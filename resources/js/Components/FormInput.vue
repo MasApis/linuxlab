@@ -50,7 +50,7 @@ const onInput = (event: Event) => {
         >
             <span>
                 {{ label }}
-                <span v-if="required" class="text-brand-danger ml-0.5">*</span>
+                <span v-if="required" class="text-brand-danger dark:text-brand-danger-light ml-0.5">*</span>
             </span>
             <slot name="label-extra" />
         </label>

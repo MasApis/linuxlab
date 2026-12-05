@@ -150,7 +150,7 @@ const formatDate = (dateStr: string) => {
 
                     <!-- Stat 4: Komunitas Forum -->
                     <div class="bg-surface-card rounded-card p-5 border border-border flex items-center gap-4">
-                        <div class="w-12 h-12 rounded-lg bg-surface-elevated border border-border flex items-center justify-center text-amber-700 shrink-0">
+                        <div class="w-12 h-12 rounded-lg bg-surface-elevated border border-border flex items-center justify-center text-warning-link shrink-0">
                             <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                             </svg>
@@ -158,7 +158,7 @@ const formatDate = (dateStr: string) => {
                         <div>
                             <div class="text-2xl font-bold text-text-primary font-mono">{{ stats.total_questions }}</div>
                             <div class="text-xs text-text-muted">Total Pertanyaan Forum</div>
-                            <div class="text-[11px] text-amber-700 mt-0.5 font-mono">{{ stats.unresolved_questions }} Belum Terjawab / Terbuka</div>
+                            <div class="text-[11px] text-warning-link mt-0.5 font-mono">{{ stats.unresolved_questions }} Belum Terjawab / Terbuka</div>
                         </div>
                     </div>
                 </div>
@@ -259,7 +259,7 @@ const formatDate = (dateStr: string) => {
                                 <div class="flex items-center gap-2">
                                     <span
                                         class="text-[10px] px-1.5 py-0.5 rounded font-mono"
-                                        :class="question.is_resolved ? 'bg-brand-primary/10 text-brand-primary-light border border-brand-primary/30' : 'bg-amber-100 text-amber-800 border border-amber-300'"
+                                        :class="question.is_resolved ? 'bg-brand-primary/10 text-brand-primary-light border border-brand-primary/30' : 'bg-warning-surface text-warning-text border border-warning-border-strong'"
                                     >
                                         {{ question.is_resolved ? 'Selesai' : 'Terbuka' }}
                                     </span>
@@ -312,7 +312,7 @@ const formatDate = (dateStr: string) => {
                             <div class="flex items-center gap-2 shrink-0">
                                 <span
                                     class="text-[10px] px-2 py-0.5 rounded-badge uppercase font-mono font-semibold"
-                                    :class="u.role === 'admin' ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-surface-elevated text-text-muted border border-border'"
+                                    :class="u.role === 'admin' ? 'bg-warning-surface text-warning-text border border-warning-border-strong' : 'bg-surface-elevated text-text-muted border border-border'"
                                 >
                                     {{ u.role }}
                                 </span>

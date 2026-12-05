@@ -3,6 +3,19 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <script>
+            (() => {
+                let theme;
+                try {
+                    theme = localStorage.getItem('theme');
+                } catch {
+                    // Gunakan preferensi sistem jika penyimpanan diblokir.
+                }
+                const dark = theme === 'dark' || (theme !== 'light'
+                    && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                document.documentElement.classList.toggle('dark', dark);
+            })();
+        </script>
 
         <title inertia>{{ config('app.name', 'Laravel') }}</title>
 

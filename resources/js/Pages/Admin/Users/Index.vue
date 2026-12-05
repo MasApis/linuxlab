@@ -187,7 +187,7 @@ const formatDate = (dateStr: string) => {
                                 <td class="py-3.5 px-4">
                                     <span
                                         class="px-2 py-0.5 rounded text-[11px] font-mono uppercase font-semibold"
-                                        :class="u.role === 'admin' ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-surface-elevated text-text-muted border border-border'"
+                                        :class="u.role === 'admin' ? 'bg-warning-surface text-warning-text border border-warning-border-strong' : 'bg-surface-elevated text-text-muted border border-border'"
                                     >
                                         {{ u.role }}
                                     </span>

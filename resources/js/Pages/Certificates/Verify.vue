@@ -135,7 +135,7 @@ const handleSearch = () => {
                     v-else
                     class="p-8 border-brand-danger/40 bg-surface-card/90 space-y-4 shadow-xl text-center"
                 >
-                    <div class="w-12 h-12 rounded-full bg-brand-danger/10 text-brand-danger mx-auto flex items-center justify-center font-bold text-xl border border-brand-danger/30">
+                    <div class="w-12 h-12 rounded-full bg-brand-danger/10 text-brand-danger dark:text-brand-danger-light mx-auto flex items-center justify-center font-bold text-xl border border-brand-danger/30">
                         ✕
                     </div>
                     <div class="space-y-1">

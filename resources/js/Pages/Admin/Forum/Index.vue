@@ -164,7 +164,7 @@ const formatDate = (dateStr: string) => {
                             <div class="flex items-center gap-2 flex-wrap text-xs">
                                 <span
                                     class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold"
-                                    :class="question.is_resolved ? 'bg-brand-primary/15 text-brand-primary-light border border-brand-primary/30' : 'bg-amber-400/15 text-amber-700 border border-amber-400/30'"
+                                    :class="question.is_resolved ? 'bg-brand-primary/15 text-brand-primary-light border border-brand-primary/30' : 'bg-amber-400/15 text-warning-link border border-amber-400/30'"
                                 >
                                     {{ question.is_resolved ? '✓ Selesai' : '⏳ Terbuka' }}
                                 </span>

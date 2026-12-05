@@ -137,16 +137,16 @@ const markBestAnswer = (answer: Answer) => {
                                 v-if="question.is_resolved"
                                 class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-semibold bg-brand-primary/10 text-brand-primary-light border border-brand-primary/30"
                             >
-                                <svg class="w-4 h-4 text-brand-primary" fill="currentColor" viewBox="0 0 20 20">
+                                <svg class="w-4 h-4 text-brand-primary dark:text-brand-primary-light" fill="currentColor" viewBox="0 0 20 20">
                                     <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
                                 </svg>
                                 Terselesaikan
                             </span>
                             <span
                                 v-else
-                                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-semibold bg-brand-secondary/10 text-brand-secondary border border-brand-secondary/30"
+                                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-semibold bg-brand-secondary/10 text-brand-secondary dark:text-brand-secondary-light border border-brand-secondary/30"
                             >
-                                <svg class="w-4 h-4 text-brand-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg class="w-4 h-4 text-brand-secondary dark:text-brand-secondary-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
                                 Menunggu Jawaban
@@ -212,7 +212,7 @@ const markBestAnswer = (answer: Answer) => {
                             class="mb-4 pb-3 border-b border-border flex items-center justify-between"
                         >
                             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold bg-brand-primary/10 text-brand-primary-light border border-brand-primary/30">
-                                <svg class="w-4 h-4 text-brand-primary" fill="currentColor" viewBox="0 0 20 20">
+                                <svg class="w-4 h-4 text-brand-primary dark:text-brand-primary-light" fill="currentColor" viewBox="0 0 20 20">
                                     <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
                                 </svg>
                                 Jawaban Terbaik
@@ -252,7 +252,7 @@ const markBestAnswer = (answer: Answer) => {
                                     size="sm"
                                     @click="markBestAnswer(ans)"
                                 >
-                                    <svg class="w-3.5 h-3.5 mr-1 text-brand-primary" fill="currentColor" viewBox="0 0 20 20">
+                                    <svg class="w-3.5 h-3.5 mr-1 text-brand-primary dark:text-brand-primary-light" fill="currentColor" viewBox="0 0 20 20">
                                         <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
                                     </svg>
                                     Tandai Terbaik
@@ -312,7 +312,7 @@ const markBestAnswer = (answer: Answer) => {
                 <!-- Form Tulis Jawaban Baru (FR-FORUM-02) -->
                 <AppCard class="p-6 bg-surface-card border-border space-y-4">
                     <div class="flex items-center gap-2 pb-2 border-b border-border">
-                        <svg class="w-5 h-5 text-brand-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-5 h-5 text-brand-primary dark:text-brand-primary-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                         </svg>
                         <h3 class="font-display text-base font-bold text-ink">Tulis Jawaban Anda</h3>
@@ -327,7 +327,7 @@ const markBestAnswer = (answer: Answer) => {
                                 class="w-full px-4 py-3 rounded-xl bg-surface-card border-2 border-border text-text-primary text-sm placeholder:text-text-dim focus:outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/30 transition-all font-sans leading-relaxed"
                                 required
                             ></textarea>
-                            <p v-if="answerForm.errors.body" class="mt-1 text-xs text-brand-danger">
+                            <p v-if="answerForm.errors.body" class="mt-1 text-xs text-brand-danger dark:text-brand-danger-light">
                                 {{ answerForm.errors.body }}
                             </p>
                         </div>

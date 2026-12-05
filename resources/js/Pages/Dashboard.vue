@@ -65,8 +65,8 @@ const user = page.props.auth?.user as { name?: string; username?: string; email?
             <div class="rounded-card bg-gradient-to-br from-brand-primary to-brand-primary-hover shadow-md p-6 sm:p-8">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                     <div class="space-y-3">
-                        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/20 text-white text-xs font-bold border border-white/30">
-                            <span class="w-2 h-2 rounded-full bg-white"></span>
+                        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-on-color/20 text-white text-xs font-bold border border-on-color/30">
+                            <span class="w-2 h-2 rounded-full bg-on-color"></span>
                             <span>SESI AKTIF: @{{ user?.username || 'user' }}</span>
                         </div>
                         <h1 class="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
@@ -98,7 +98,7 @@ const user = page.props.auth?.user as { name?: string; username?: string; email?
                         </Link>
 
                         <Link :href="route('progress.index')">
-                            <AppButton variant="ghost" size="md" class="text-white hover:text-white hover:bg-white/20">
+                            <AppButton variant="ghost" size="md" class="text-white hover:text-white hover:bg-on-color/20">
                                 Riwayat Progres
                             </AppButton>
                         </Link>
@@ -106,7 +106,7 @@ const user = page.props.auth?.user as { name?: string; username?: string; email?
                 </div>
 
                 <!-- Next Lesson Hint Sub-bar -->
-                <div v-if="nextLesson" class="mt-6 pt-4 border-t border-white/30 flex items-center gap-2 text-xs text-white/80">
+                <div v-if="nextLesson" class="mt-6 pt-4 border-t border-on-color/30 flex items-center gap-2 text-xs text-white/80">
                     <span class="font-semibold">Pelajaran Selanjutnya:</span>
                     <span class="text-white font-bold">{{ nextLesson.module_title }} &rsaquo; {{ nextLesson.title }}</span>
                 </div>
@@ -118,7 +118,7 @@ const user = page.props.auth?.user as { name?: string; username?: string; email?
                 <AppCard class="p-5 flex flex-col justify-between space-y-2">
                     <div class="flex items-center justify-between text-text-muted text-xs">
                         <span>Progres Keseluruhan</span>
-                        <svg class="w-4 h-4 text-brand-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg class="w-4 h-4 text-brand-primary dark:text-brand-primary-light" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                         </svg>
                     </div>
@@ -133,7 +133,7 @@ const user = page.props.auth?.user as { name?: string; username?: string; email?
                 <AppCard class="p-5 flex flex-col justify-between space-y-2">
                     <div class="flex items-center justify-between text-text-muted text-xs">
                         <span>Pelajaran Selesai</span>
-                        <svg class="w-4 h-4 text-brand-secondary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg class="w-4 h-4 text-brand-secondary dark:text-brand-secondary-light" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                         </svg>
                     </div>
@@ -148,7 +148,7 @@ const user = page.props.auth?.user as { name?: string; username?: string; email?
                 <AppCard class="p-5 flex flex-col justify-between space-y-2">
                     <div class="flex items-center justify-between text-text-muted text-xs">
                         <span>Modul Selesai</span>
-                        <svg class="w-4 h-4 text-brand-tertiary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg class="w-4 h-4 text-brand-tertiary dark:text-brand-tertiary-light" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
                         </svg>
                     </div>
@@ -163,12 +163,12 @@ const user = page.props.auth?.user as { name?: string; username?: string; email?
                 <AppCard class="p-5 flex flex-col justify-between space-y-2">
                     <div class="flex items-center justify-between text-text-muted text-xs">
                         <span>Peringkat Leaderboard</span>
-                        <svg class="w-4 h-4 text-brand-secondary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg class="w-4 h-4 text-brand-secondary dark:text-brand-secondary-light" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
                         </svg>
                     </div>
                     <div class="flex items-baseline gap-2">
-                        <span v-if="currentRank" class="font-display text-2xl font-bold text-brand-secondary tabular-nums">
+                        <span v-if="currentRank" class="font-display text-2xl font-bold text-brand-secondary dark:text-brand-secondary-light tabular-nums">
                             #{{ currentRank }}
                         </span>
                         <span v-else class="text-sm font-semibold text-text-dim">
@@ -220,7 +220,7 @@ const user = page.props.auth?.user as { name?: string; username?: string; email?
                                 </span>
                                 <span
                                     v-else-if="module.status === 'in_progress'"
-                                    class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-brand-secondary/15 text-brand-secondary border border-brand-secondary/30"
+                                    class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-brand-secondary/15 text-brand-secondary dark:text-brand-secondary-light border border-brand-secondary/30"
                                 >
                                     Berjalan
                                 </span>

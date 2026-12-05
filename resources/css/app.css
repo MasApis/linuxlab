@@ -3,10 +3,109 @@
 @tailwind utilities;
 
 @layer base {
-    html {
+    :root {
         color-scheme: light;
-        background-color: #f7f7f7;
-        color: #4b4b4b;
+        --surface-base: 247 247 247;
+        --surface-card: 255 255 255;
+        --surface-card-hover: 245 245 245;
+        --surface-elevated: 255 255 255;
+        --surface-high: 239 239 239;
+        --surface-highest: 229 229 229;
+        --border-subtle: 238 238 238;
+        --border: 229 229 229;
+        --border-focus: 212 212 212;
+        --text-primary: 75 75 75;
+        --text-secondary: 107 107 107;
+        --text-muted: 118 118 118;
+        --text-dim: 158 158 158;
+        --ink: 16 15 62;
+        --module-green: 215 255 184;
+        --module-blue: 214 238 255;
+        --module-orange: 255 233 199;
+        --module-purple: 239 224 255;
+        --module-purple-text: 123 63 196;
+        --brand-primary-light: 47 110 0;
+        --brand-secondary-light: 163 92 0;
+        --brand-tertiary-light: 9 95 143;
+        --brand-danger-light: 196 43 43;
+        --warning-soft: 255 251 235;
+        --warning-surface: 254 243 199;
+        --warning-hover: 253 230 138;
+        --warning-border: 253 230 138;
+        --warning-border-strong: 252 211 77;
+        --warning-icon: 217 119 6;
+        --warning-link: 180 83 9;
+        --warning-text: 146 64 14;
+        --warning-heading: 120 53 15;
+        --error-surface: 254 242 242;
+        --error-border: 254 202 202;
+        --error-text: 153 27 27;
+        --rank-bronze: 255 237 213;
+        --rank-bronze-border: 254 215 170;
+        --rank-bronze-text: 154 52 18;
+        --accent-purple: 126 34 206;
+        --on-color: 255 255 255;
+        --console: 16 15 62;
+        --console-terminal: 6 14 32;
+        --console-prompt: 88 204 2;
+        --console-close: 255 95 87;
+        --console-minimize: 254 188 46;
+        --console-expand: 40 200 64;
+        --button-shadow-primary: #245700;
+        --button-shadow-danger: #9e1f1f;
+        --button-shadow-tertiary: #1899d6;
+        --scrollbar-thumb: #d4d4d4;
+        --scrollbar-hover: #a3a3a3;
+    }
+
+    :root.dark {
+        color-scheme: dark;
+        --surface-base: 17 24 39;
+        --surface-card: 31 41 55;
+        --surface-card-hover: 40 53 72;
+        --surface-elevated: 36 48 68;
+        --surface-high: 45 59 80;
+        --surface-highest: 58 72 93;
+        --border-subtle: 48 61 81;
+        --border: 67 82 105;
+        --border-focus: 105 121 147;
+        --text-primary: 229 231 235;
+        --text-secondary: 203 213 225;
+        --text-muted: 182 194 212;
+        --text-dim: 174 187 206;
+        --ink: 241 245 249;
+        --module-green: 35 61 34;
+        --module-blue: 23 51 76;
+        --module-orange: 70 52 29;
+        --module-purple: 56 43 74;
+        --module-purple-text: 216 184 255;
+        --brand-primary-light: 166 231 104;
+        --brand-secondary-light: 255 189 101;
+        --brand-tertiary-light: 128 214 255;
+        --brand-danger-light: 255 152 152;
+        --warning-soft: 56 44 25;
+        --warning-surface: 70 55 25;
+        --warning-hover: 86 67 33;
+        --warning-border: 115 91 44;
+        --warning-border-strong: 147 118 61;
+        --warning-icon: 245 184 76;
+        --warning-link: 255 211 126;
+        --warning-text: 255 218 153;
+        --warning-heading: 255 228 177;
+        --error-surface: 67 35 40;
+        --error-border: 123 64 75;
+        --error-text: 255 180 187;
+        --rank-bronze: 69 47 36;
+        --rank-bronze-border: 118 82 61;
+        --rank-bronze-text: 255 197 161;
+        --accent-purple: 222 182 255;
+        --scrollbar-thumb: #52647d;
+        --scrollbar-hover: #697993;
+    }
+
+    html {
+        background-color: rgb(var(--surface-base));
+        color: rgb(var(--text-primary));
         font-family: 'Nunito', system-ui, -apple-system, sans-serif;
     }
 
@@ -14,24 +113,24 @@
         @apply bg-surface-base text-text-primary min-h-screen antialiased;
     }
 
-    /* Light scrollbar */
+    /* Scrollbar mengikuti tema halaman. */
     ::-webkit-scrollbar {
         width: 8px;
         height: 8px;
     }
 
     ::-webkit-scrollbar-track {
-        background: #f7f7f7;
+        background: rgb(var(--surface-base));
     }
 
     ::-webkit-scrollbar-thumb {
-        background: #d4d4d4;
+        background: var(--scrollbar-thumb);
         border-radius: 4px;
-        border: 2px solid #f7f7f7;
+        border: 2px solid rgb(var(--surface-base));
     }
 
     ::-webkit-scrollbar-thumb:hover {
-        background: #a3a3a3;
+        background: var(--scrollbar-hover);
     }
 }
 

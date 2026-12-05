@@ -20,7 +20,7 @@ withDefaults(defineProps<Props>(), {
                 <!-- Progress Icon -->
                 <svg
                     v-if="icon === 'progress'"
-                    class="w-7 h-7 text-brand-primary"
+                    class="w-7 h-7 text-brand-primary dark:text-brand-primary-light"
                     xmlns="http://www.w3.org/2000/svg"
                     fill="none"
                     viewBox="0 0 24 24"
@@ -37,7 +37,7 @@ withDefaults(defineProps<Props>(), {
                 <!-- Exercise/Terminal Icon -->
                 <svg
                     v-else-if="icon === 'exercise'"
-                    class="w-7 h-7 text-brand-tertiary"
+                    class="w-7 h-7 text-brand-tertiary dark:text-brand-tertiary-light"
                     xmlns="http://www.w3.org/2000/svg"
                     fill="none"
                     viewBox="0 0 24 24"
@@ -54,7 +54,7 @@ withDefaults(defineProps<Props>(), {
                 <!-- Forum Icon -->
                 <svg
                     v-else-if="icon === 'forum'"
-                    class="w-7 h-7 text-brand-secondary"
+                    class="w-7 h-7 text-brand-secondary dark:text-brand-secondary-light"
                     xmlns="http://www.w3.org/2000/svg"
                     fill="none"
                     viewBox="0 0 24 24"
@@ -71,7 +71,7 @@ withDefaults(defineProps<Props>(), {
                 <!-- Badge Icon -->
                 <svg
                     v-else-if="icon === 'badge'"
-                    class="w-7 h-7 text-brand-secondary"
+                    class="w-7 h-7 text-brand-secondary dark:text-brand-secondary-light"
                     xmlns="http://www.w3.org/2000/svg"
                     fill="none"
                     viewBox="0 0 24 24"

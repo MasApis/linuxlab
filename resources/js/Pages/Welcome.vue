@@ -54,21 +54,21 @@ const totalLessons = computed(() =>
                     </div>
                 </div>
 
-                <div class="rounded-panel overflow-hidden bg-ink border border-ink shadow-xl">
+                <div class="rounded-panel overflow-hidden bg-console border border-console shadow-xl">
                     <div class="flex items-center gap-2 px-5 h-[52px]">
-                        <span class="w-3 h-3 rounded-full bg-[#FF5F57]"></span>
-                        <span class="w-3 h-3 rounded-full bg-[#FEBC2E]"></span>
-                        <span class="w-3 h-3 rounded-full bg-[#28C840]"></span>
+                        <span class="w-3 h-3 rounded-full bg-console-close"></span>
+                        <span class="w-3 h-3 rounded-full bg-console-minimize"></span>
+                        <span class="w-3 h-3 rounded-full bg-console-expand"></span>
                         <span class="flex-1"></span>
                         <span class="font-mono text-xs text-white/50">bash — student@linuxlab: ~</span>
                     </div>
                     <div class="px-6 pt-5 pb-6 space-y-2.5 font-mono text-[13px] leading-relaxed">
-                        <p class="text-[#58cc02]">$ curl -s https://linuxlab.id/init.sh | bash</p>
+                        <p class="text-console-prompt">$ curl -s https://linuxlab.id/init.sh | bash</p>
                         <p class="text-white/90">[✓] Mengalokasikan container Linux terisolasi...</p>
                         <p class="text-white/90">[✓] Menyiapkan modul &amp; lab interaktif</p>
                         <p class="text-white/50">[✓] Lingkungan aman: tidak memengaruhi OS lokal</p>
                         <p class="text-white/90">$ linuxlab --status</p>
-                        <p class="text-[#58cc02]">Sandbox Aktif • {{ modules?.length ?? 0 }} modul • {{ totalLessons }} pelajaran</p>
+                        <p class="text-console-prompt">Sandbox Aktif • {{ modules?.length ?? 0 }} modul • {{ totalLessons }} pelajaran</p>
                     </div>
                 </div>
             </section>

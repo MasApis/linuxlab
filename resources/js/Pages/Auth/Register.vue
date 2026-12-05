@@ -96,7 +96,7 @@ const submit = () => {
             <!-- Password -->
             <div>
                 <label for="password" class="block text-xs font-semibold text-text-muted mb-1.5">
-                    Password <span class="text-brand-danger ml-0.5">*</span>
+                    Password <span class="text-brand-danger dark:text-brand-danger-light ml-0.5">*</span>
                 </label>
                 <div class="relative flex items-center">
                     <div class="absolute left-3 flex items-center pointer-events-none text-text-dim">
@@ -132,7 +132,7 @@ const submit = () => {
                         </svg>
                     </button>
                 </div>
-                <p v-if="form.errors.password" class="text-xs text-brand-danger mt-1">
+                <p v-if="form.errors.password" class="text-xs text-brand-danger dark:text-brand-danger-light mt-1">
                     {{ form.errors.password }}
                 </p>
             </div>

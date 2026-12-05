@@ -83,7 +83,7 @@ const formattedContent = computed(() => {
         // Code block toggle ```
         if (line.trim().startsWith('```')) {
             if (inCodeBlock) {
-                html += `<pre class="my-4 p-4 rounded-xl bg-ink border border-ink overflow-x-auto font-mono text-xs text-[#58cc02] leading-relaxed"><code>${escapeHtml(codeBlockContent.trim())}</code></pre>`;
+                html += `<pre class="my-4 p-4 rounded-xl bg-console border border-console overflow-x-auto font-mono text-xs text-console-prompt leading-relaxed"><code>${escapeHtml(codeBlockContent.trim())}</code></pre>`;
                 codeBlockContent = '';
                 inCodeBlock = false;
             } else {
@@ -242,7 +242,7 @@ const formattedContent = computed(() => {
                     <div v-if="lesson.example_commands" class="space-y-3">
                         <div class="flex items-center justify-between">
                             <h3 class="font-display text-lg font-bold text-ink flex items-center gap-2">
-                                <svg class="w-5 h-5 text-brand-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg class="w-5 h-5 text-brand-primary dark:text-brand-primary-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                 </svg>
                                 <span>Contoh Perintah Terminal</span>
@@ -255,7 +255,7 @@ const formattedContent = computed(() => {
                                 <svg v-if="!copiedCommands" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
                                 </svg>
-                                <svg v-else class="w-3.5 h-3.5 text-brand-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg v-else class="w-3.5 h-3.5 text-brand-primary dark:text-brand-primary-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                                 </svg>
                                 <span>{{ copiedCommands ? 'Tersalin!' : 'Salin Perintah' }}</span>
@@ -263,8 +263,8 @@ const formattedContent = computed(() => {
                         </div>
 
                         <!-- Stylized Terminal Output Window -->
-                        <div class="rounded-xl overflow-hidden bg-ink border border-ink shadow-lg">
-                            <div class="bg-white/5 px-4 py-2 border-b border-white/10 flex items-center justify-between">
+                        <div class="rounded-xl overflow-hidden bg-console border border-console shadow-lg">
+                            <div class="bg-on-color/5 px-4 py-2 border-b border-on-color/10 flex items-center justify-between">
                                 <div class="flex items-center gap-2">
                                     <div class="flex items-center gap-1.5">
                                         <span class="w-2.5 h-2.5 rounded-full bg-red-500/80"></span>
@@ -283,7 +283,7 @@ const formattedContent = computed(() => {
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-border/60">
                             <div>
                                 <h3 class="font-display text-lg font-bold text-ink flex items-center gap-2">
-                                    <svg class="w-5 h-5 text-brand-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <svg class="w-5 h-5 text-brand-primary dark:text-brand-primary-light" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
                                     </svg>
                                     <span>Latihan Praktik Terikat</span>
@@ -350,7 +350,7 @@ const formattedContent = computed(() => {
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <div class="space-y-1">
                                 <h4 class="font-semibold text-ink flex items-center gap-2">
-                                    <svg class="w-4 h-4 text-brand-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg class="w-4 h-4 text-brand-secondary dark:text-brand-secondary-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                                     </svg>
                                     <span>Diskusi & Forum Pelajaran</span>
@@ -433,7 +433,7 @@ const formattedContent = computed(() => {
                     <AppCard v-if="lesson.cheat_sheet" class="border-border space-y-3">
                         <div class="flex items-center justify-between pb-2 border-b border-border/60">
                             <h3 class="text-sm font-bold text-ink flex items-center gap-2">
-                                <svg class="w-4 h-4 text-brand-tertiary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg class="w-4 h-4 text-brand-tertiary dark:text-brand-tertiary-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                 </svg>
                                 <span>Cheat Sheet Cepat</span>

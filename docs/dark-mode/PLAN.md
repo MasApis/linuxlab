@@ -108,6 +108,15 @@ php artisan test
 
 Cek manual di browser laptop: ganti tema, reload, buka tiap halaman di atas, buka terminal dan jalankan satu perintah, lalu cek kontras.
 
+### Hasil verifikasi lokal
+
+- Build frontend dan pemeriksaan TypeScript lulus. Rute `/design-system` mengembalikan HTTP 404.
+- Uji browser Edge mencakup sembilan kelompok halaman pada lebar 1440 px di kedua tema. Sakelar dan persistensi terverifikasi di layout publik, autentikasi, pengguna, dan admin.
+- Tanpa preferensi tersimpan, tema mengikuti pengaturan sistem. Tema yang dipilih sudah diterapkan pada frame pertama setelah navigasi atau pemuatan ulang. Sakelar juga terjangkau pada lebar 390 px di halaman publik, dashboard pengguna, dan dashboard admin.
+- Pemeriksaan token teks utama terhadap permukaan tema gelap menghasilkan rasio kontras minimal 4,50:1 pada pasangan yang diuji.
+- Terminal di halaman Praktik menjalankan `pwd` di kedua tema dan mengembalikan `/home/student`.
+- Tes backend di Windows mencatat 94 lulus dan 6 gagal. Keenam kegagalan di `ExerciseTest` juga muncul pada pemeriksaan awal sebelum perubahan tema. Syarat seluruh tes lulus masih terbuka.
+
 ## Sebelum merge
 
 Pemilik proyek harus memindahkan mode gelap dari daftar Bagian 17 ke cakupan SPEC (naikkan versi, catat di Bagian 18.3). Baru setelah itu PR `feat/dark-mode` boleh masuk `main`.

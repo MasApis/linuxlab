@@ -373,7 +373,7 @@ const deleteHint = (hint: HintItem) => {
                 </div>
 
                 <div class="bg-surface-card rounded-card p-4 border border-border flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-lg bg-surface-elevated border border-border flex items-center justify-center text-purple-700">
+                    <div class="w-10 h-10 rounded-lg bg-surface-elevated border border-border flex items-center justify-center text-accent-purple">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                         </svg>
@@ -474,7 +474,7 @@ const deleteHint = (hint: HintItem) => {
                                         :class="{
                                             'bg-brand-secondary/15 text-brand-secondary-light border-brand-secondary/30': ex.validation_type === 'system_state',
                                             'bg-brand-tertiary/15 text-brand-tertiary-light border-brand-tertiary/30': ex.validation_type === 'output',
-                                            'bg-purple-400/15 text-purple-700 border-purple-400/30': ex.validation_type === 'combined',
+                                            'bg-purple-400/15 text-accent-purple border-purple-400/30': ex.validation_type === 'combined',
                                         }"
                                     >
                                         {{ ex.validation_type }}
@@ -661,7 +661,7 @@ const deleteHint = (hint: HintItem) => {
                                     <button
                                         type="button"
                                         @click="applyJsonTemplate('combined')"
-                                        class="px-1.5 py-0.5 rounded bg-surface-elevated hover:bg-surface-high border border-border text-purple-700"
+                                        class="px-1.5 py-0.5 rounded bg-surface-elevated hover:bg-surface-high border border-border text-accent-purple"
                                     >
                                         combined
                                     </button>
