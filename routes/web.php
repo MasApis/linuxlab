@@ -41,10 +41,6 @@ Route::get('/leaderboard', [LeaderboardController::class, 'index'])->name('leade
 // FR-CERT-04 Verifikasi Publik Sertifikat
 Route::get('/certificates/verify/{code?}', [CertificateController::class, 'verify'])->name('certificates.verify');
 
-Route::get('/design-system', function () {
-    return Inertia::render('DesignSystemTest');
-})->name('design-system');
-
 // 9.2 Rute Pengguna Terdaftar
 Route::middleware('auth')->group(function () {
     // FR-PROG-03 Dashboard Pengguna

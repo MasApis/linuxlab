@@ -92,12 +92,12 @@ const getCriteriaText = (badge: BadgeItem): string => {
             </div>
 
             <!-- Kartu Sertifikat Kelulusan (FR-CERT-03 & FR-CERT-05) -->
-            <div class="p-6 sm:p-8 rounded-card bg-[#2f6e00] text-white relative overflow-hidden shadow-md">
+            <div class="p-6 sm:p-8 rounded-card bg-brand-primary text-white relative overflow-hidden shadow-md">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                     <div class="space-y-3 max-w-2xl">
                         <div class="flex items-center gap-2">
                             <span
-                                class="text-xs font-bold px-2.5 py-1 rounded bg-white/20 text-white border border-white/30"
+                                class="text-xs font-bold px-2.5 py-1 rounded bg-on-color/20 text-white border border-on-color/30"
                             >
                                 {{ certificate ? 'SERTIFIKAT TERBIT' : 'SERTIFIKAT KELULUSAN TERKUNCI' }}
                             </span>
@@ -128,7 +128,7 @@ const getCriteriaText = (badge: BadgeItem): string => {
                                 <span
                                     v-for="uncompleted in uncompletedModules"
                                     :key="uncompleted"
-                                    class="text-xs px-2.5 py-1 rounded bg-white/15 border border-white/25 text-white flex items-center gap-1.5"
+                                    class="text-xs px-2.5 py-1 rounded bg-on-color/15 border border-on-color/25 text-white flex items-center gap-1.5"
                                 >
                                     <svg class="w-3.5 h-3.5 text-white/80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
@@ -158,7 +158,7 @@ const getCriteriaText = (badge: BadgeItem): string => {
                             </Link>
                         </template>
                         <template v-else>
-                            <div class="px-4 py-2.5 rounded bg-white/15 border border-white/25 text-center text-xs text-white/90 flex items-center gap-2">
+                            <div class="px-4 py-2.5 rounded bg-on-color/15 border border-on-color/25 text-center text-xs text-white/90 flex items-center gap-2">
                                 <svg class="w-4 h-4 text-white/80 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                                 </svg>

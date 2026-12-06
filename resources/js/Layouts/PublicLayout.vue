@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ThemeToggle from '@/Components/ThemeToggle.vue';
 import { ref } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import AppLogo from '@/Components/AppLogo.vue';
@@ -37,37 +38,40 @@ const navLinks = [
                     </Link>
                 </nav>
 
-                <div class="hidden lg:flex items-center gap-3">
-                    <AppButton
-                        v-if="page.props.auth?.user"
-                        variant="secondary"
-                        size="sm"
-                        href="/dashboard"
-                    >
-                        Dashboard
-                    </AppButton>
-                    <template v-else>
-                        <AppButton variant="ghost" size="sm" href="/login">Masuk</AppButton>
-                        <AppButton variant="primary" size="sm" href="/register">Daftar sekarang</AppButton>
-                    </template>
-                </div>
+                <div class="flex shrink-0 items-center gap-2">
+                    <ThemeToggle />
+                    <div class="hidden lg:flex items-center gap-3">
+                        <AppButton
+                            v-if="page.props.auth?.user"
+                            variant="secondary"
+                            size="sm"
+                            href="/dashboard"
+                        >
+                            Dashboard
+                        </AppButton>
+                        <template v-else>
+                            <AppButton variant="ghost" size="sm" href="/login">Masuk</AppButton>
+                            <AppButton variant="primary" size="sm" href="/register">Daftar sekarang</AppButton>
+                        </template>
+                    </div>
 
-                <div class="flex lg:hidden">
-                    <button
-                        type="button"
-                        @click="mobileMenuOpen = !mobileMenuOpen"
-                        class="p-2 min-h-11 min-w-11 inline-flex items-center justify-center rounded-button text-text-muted hover:text-text-primary hover:bg-surface-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
-                        :aria-expanded="mobileMenuOpen"
-                        aria-controls="public-mobile-menu"
-                        :aria-label="mobileMenuOpen ? 'Tutup menu' : 'Buka menu'"
-                    >
-                        <svg v-if="!mobileMenuOpen" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                        </svg>
-                        <svg v-else class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                    </button>
+                    <div class="flex lg:hidden">
+                        <button
+                            type="button"
+                            @click="mobileMenuOpen = !mobileMenuOpen"
+                            class="p-2 min-h-11 min-w-11 inline-flex items-center justify-center rounded-button text-text-muted hover:text-text-primary hover:bg-surface-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
+                            :aria-expanded="mobileMenuOpen"
+                            aria-controls="public-mobile-menu"
+                            :aria-label="mobileMenuOpen ? 'Tutup menu' : 'Buka menu'"
+                        >
+                            <svg v-if="!mobileMenuOpen" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                            </svg>
+                            <svg v-else class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
                 </div>
             </div>
 

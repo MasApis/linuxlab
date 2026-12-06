@@ -77,7 +77,7 @@ const currentUser = computed(
             <!-- Banner Posisi Pengguna (FR-LEAD-03) -->
             <div
                 v-if="$page.props.auth?.user && currentUserRank"
-                class="rounded-card bg-[#2f6e00] text-white p-5 sm:p-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                class="rounded-card bg-brand-primary text-white p-5 sm:p-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4"
             >
                 <div class="space-y-1">
                     <span class="text-[11px] font-bold uppercase tracking-wider text-white/75">Posisi Anda</span>
@@ -124,7 +124,7 @@ const currentUser = computed(
                                 <td class="px-5 py-4 text-center font-mono font-bold">
                                     <span
                                         v-if="entry.rank === 1"
-                                        class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold shadow-sm"
+                                        class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-warning-surface text-warning-text border border-warning-border-strong text-xs font-bold shadow-sm"
                                         title="Peringkat 1"
                                     >
                                         1
@@ -138,7 +138,7 @@ const currentUser = computed(
                                     </span>
                                     <span
                                         v-else-if="entry.rank === 3"
-                                        class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-orange-100 text-orange-800 border border-orange-200 text-xs font-bold shadow-sm"
+                                        class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-rank-bronze text-rank-bronze-text border border-rank-bronze-border text-xs font-bold shadow-sm"
                                         title="Peringkat 3"
                                     >
                                         3

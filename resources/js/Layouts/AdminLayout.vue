@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ThemeToggle from '@/Components/ThemeToggle.vue';
 import { ref, computed } from 'vue';
 import { Link, usePage, router } from '@inertiajs/vue3';
 import AppLogo from '@/Components/AppLogo.vue';
@@ -59,7 +60,7 @@ const logout = () => {
             <!-- Brand Header -->
             <div class="h-16 px-6 border-b border-border flex items-center justify-between">
                 <AppLogo size="sm" href="/admin" />
-                <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-badge bg-brand-primary/15 text-brand-primary border border-brand-primary/30">
+                <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-badge bg-brand-primary/15 text-brand-primary dark:text-brand-primary-light border border-brand-primary/30">
                     Admin
                 </span>
             </div>
@@ -95,7 +96,7 @@ const logout = () => {
                     href="/dashboard"
                     class="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-text-muted hover:text-text-primary hover:bg-surface-elevated rounded-button transition-colors"
                 >
-                    <svg class="w-4 h-4 text-brand-tertiary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg class="w-4 h-4 text-brand-tertiary dark:text-brand-tertiary-light" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                     </svg>
                     <span>Kembali ke Belajar</span>
@@ -104,7 +105,7 @@ const logout = () => {
                 <button
                     type="button"
                     @click="logout"
-                    class="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-brand-danger hover:bg-surface-elevated rounded-button transition-colors text-left"
+                    class="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-brand-danger dark:text-brand-danger-light hover:bg-surface-elevated rounded-button transition-colors text-left"
                 >
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
@@ -166,7 +167,7 @@ const logout = () => {
                         class="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-text-muted hover:text-text-primary hover:bg-surface-elevated rounded-button"
                         @click="sidebarOpen = false"
                     >
-                        <svg class="w-4 h-4 text-brand-tertiary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg class="w-4 h-4 text-brand-tertiary dark:text-brand-tertiary-light" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                         </svg>
                         <span>Kembali ke Belajar</span>
@@ -174,7 +175,7 @@ const logout = () => {
                     <button
                         type="button"
                         @click="logout"
-                        class="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-brand-danger hover:bg-surface-elevated rounded-button text-left"
+                        class="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-brand-danger dark:text-brand-danger-light hover:bg-surface-elevated rounded-button text-left"
                     >
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
@@ -189,25 +190,24 @@ const logout = () => {
         <div class="flex-1 flex flex-col min-w-0">
             <!-- Top Header -->
             <header class="h-16 border-b-2 border-border bg-surface-card/95 backdrop-blur-md px-4 sm:px-6 lg:px-8 flex items-center justify-between sticky top-0 z-30">
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2">
+                    <span class="hidden text-xs uppercase font-mono tracking-wider text-text-dim sm:inline">Admin Console</span>
+                    <span class="hidden text-text-dim text-xs sm:inline">/</span>
+                    <span class="text-xs font-semibold text-text-primary">LinuxLab</span>
+                </div>
+
+                <div class="flex shrink-0 items-center gap-2 text-xs sm:gap-3">
+                    <ThemeToggle />
                     <button
                         type="button"
                         @click="sidebarOpen = true"
-                        class="p-2 rounded-button text-text-muted hover:text-text-primary hover:bg-surface-card lg:hidden"
+                        class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-button text-text-muted hover:text-text-primary hover:bg-surface-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary lg:hidden"
+                        aria-label="Buka menu admin"
                     >
                         <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                         </svg>
                     </button>
-
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs uppercase font-mono tracking-wider text-text-dim">Admin Console</span>
-                        <span class="text-text-dim text-xs">/</span>
-                        <span class="text-xs font-semibold text-text-primary">LinuxLab</span>
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-4 text-xs">
                     <div class="hidden sm:flex items-center gap-2 text-text-dim">
                         <span>Admin:</span>
                         <span class="font-medium text-text-primary">{{ user?.name || 'Administrator' }}</span>
@@ -215,7 +215,7 @@ const logout = () => {
 
                     <Link
                         href="/dashboard"
-                        class="px-2.5 py-1.5 rounded-button bg-surface-card border border-border text-text-muted hover:text-text-primary hover:border-border-focus transition-colors"
+                        class="hidden px-2.5 py-1.5 rounded-button bg-surface-card border border-border text-text-muted hover:text-text-primary hover:border-border-focus transition-colors lg:inline-flex"
                     >
                         Lihat Aplikasi
                     </Link>
@@ -230,7 +230,7 @@ const logout = () => {
                     class="mb-6 p-4 rounded-card bg-brand-primary/10 border border-brand-primary/30 text-brand-primary-light flex items-center justify-between gap-3 text-sm animate-fade-in"
                 >
                     <div class="flex items-center gap-2.5">
-                        <svg class="w-5 h-5 shrink-0 text-brand-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg class="w-5 h-5 shrink-0 text-brand-primary dark:text-brand-primary-light" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                         </svg>
                         <span>{{ flash.success }}</span>
@@ -242,7 +242,7 @@ const logout = () => {
                     class="mb-6 p-4 rounded-card bg-brand-danger/10 border border-brand-danger/30 text-brand-danger-light flex items-center justify-between gap-3 text-sm animate-fade-in"
                 >
                     <div class="flex items-center gap-2.5">
-                        <svg class="w-5 h-5 shrink-0 text-brand-danger" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg class="w-5 h-5 shrink-0 text-brand-danger dark:text-brand-danger-light" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                         </svg>
                         <span>{{ flash.error }}</span>
