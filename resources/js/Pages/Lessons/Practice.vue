@@ -63,6 +63,7 @@ interface Props {
     };
     initialSession?: SessionData | null;
     exercises?: ExerciseItem[];
+    nextLesson?: { title: string; slug: string } | null;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -96,6 +97,10 @@ const lastCheckResult = ref<{
 
 const currentExercise = computed(() => {
     return exercisesList.value[activeExerciseIndex.value] || null;
+});
+
+const allExercisesPassed = computed(() => {
+    return exercisesList.value.length > 0 && exercisesList.value.every((ex) => ex.has_passed);
 });
 
 const remainingHintsCount = computed(() => {
@@ -647,6 +652,51 @@ onBeforeUnmount(() => {
                         <!-- Empty State Bila Tidak Ada Latihan -->
                         <AppCard v-else class="p-8 border-border text-center text-text-muted text-sm">
                             Belum ada latihan yang tersedia pada pelajaran ini.
+                        </AppCard>
+
+                        <!-- Ringkasan Selesai: Arahkan ke Pelajaran Berikutnya / Modul -->
+                        <AppCard v-if="allExercisesPassed" class="border-brand-primary/40 space-y-4">
+                            <div class="flex items-start gap-3">
+                                <span class="w-9 h-9 rounded-full bg-brand-primary/15 border border-brand-primary/30 text-brand-primary-light flex items-center justify-center font-bold shrink-0">✓</span>
+                                <div class="space-y-1">
+                                    <h3 class="font-display text-base font-bold text-ink">Semua latihan selesai!</h3>
+                                    <p class="text-xs text-text-muted leading-relaxed">
+                                        Anda telah menyelesaikan seluruh latihan pada pelajaran ini. Lanjutkan ke langkah berikutnya.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col gap-2.5">
+                                <AppButton
+                                    v-if="nextLesson"
+                                    variant="primary"
+                                    size="md"
+                                    class="w-full"
+                                    :href="route('lessons.show', [module.slug, nextLesson.slug])"
+                                >
+                                    <span>Lanjut ke Pelajaran Berikutnya</span>
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                                    </svg>
+                                </AppButton>
+                                <AppButton
+                                    v-else
+                                    variant="primary"
+                                    size="md"
+                                    class="w-full"
+                                    :href="route('modules.show', module.slug)"
+                                >
+                                    <span>Kembali ke Modul</span>
+                                </AppButton>
+                                <AppButton
+                                    variant="secondary"
+                                    size="md"
+                                    class="w-full"
+                                    :href="route('lessons.show', [module.slug, lesson.slug])"
+                                >
+                                    <span>Kembali ke Materi</span>
+                                </AppButton>
+                            </div>
                         </AppCard>
 
                         <!-- Peringatan Berkas Non-Persisten (FR-TERM-05) yang Bersahabat -->
