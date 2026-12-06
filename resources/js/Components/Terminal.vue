@@ -131,7 +131,12 @@ const connectWebSocket = () => {
 
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const host = window.location.hostname || '127.0.0.1';
-    const wsUrl = `${protocol}//${host}:${props.wsPort}/ws/terminal?token=${encodeURIComponent(props.wsToken)}`;
+    // Produksi (HTTPS / port 80): lewat reverse proxy Nginx di origin yang sama.
+    // Pengembangan (mis. :8000 atau :5173): langsung ke port gateway.
+    const sameOrigin = window.location.protocol === 'https:' || !window.location.port;
+    const wsUrl = sameOrigin
+        ? `${protocol}//${window.location.host}/ws/terminal?token=${encodeURIComponent(props.wsToken)}`
+        : `${protocol}//${host}:${props.wsPort}/ws/terminal?token=${encodeURIComponent(props.wsToken)}`;
 
     try {
         socket = new WebSocket(wsUrl);

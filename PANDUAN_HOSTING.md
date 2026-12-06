@@ -3,6 +3,8 @@
 > **Buku Panduan untuk Pemula:**  
 > Panduan ini disusun langkah demi langkah dari nol untuk memandu Anda menyewa server, memasang seluruh perangkat lunak, menghubungkan domain, memasang sertifikat keamanan SSL gratis (HTTPS), hingga website **LinuxLab** siap digunakan oleh masyarakat umum di internet.
 
+> **Cara cepat (VPS Ubuntu 24.04 / Azure VM):** jalankan `bash bin/deploy-vps.sh` dari laptop. Script menanyakan IP server, domain, email, dan akun admin, lalu mengerjakan pemasangan (paket, MySQL, Docker, build, Nginx, SSL, systemd, cron) secara otomatis. Langkah manual di bawah tetap berguna untuk memahami atau memperbaiki bila ada masalah.
+
 ---
 
 ## 📑 Daftar Isi
@@ -218,8 +220,9 @@ php artisan migrate --force --seed
 
 # Optimasi performa Laravel untuk production (cache config & routes)
 php artisan config:cache
-php artisan route:cache
 php artisan view:cache
+# Catatan: `php artisan route:cache` tidak dijalankan karena routes/web.php memakai closure
+# (route:cache akan gagal). Cache config dan view sudah cukup.
 ```
 
 ### E. Atur Kepemilikan & Izin File Folder
