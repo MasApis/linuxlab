@@ -115,6 +115,16 @@ class LessonController extends Controller
         $module = $lesson->module;
         abort_unless($module && $module->is_published, 404);
 
+        $moduleLessons = $module->lessons()
+            ->orderBy('order')
+            ->select(['id', 'title', 'slug'])
+            ->get();
+
+        $currentIndex = $moduleLessons->search(fn ($item) => $item->id === $lesson->id);
+        $nextLesson = ($currentIndex !== false && $currentIndex < $moduleLessons->count() - 1)
+            ? $moduleLessons->get($currentIndex + 1)
+            : null;
+
         $userId = \Illuminate\Support\Facades\Auth::id();
 
         /** @var \App\Models\TerminalSession|null $activeSession */
@@ -196,6 +206,10 @@ class LessonController extends Controller
             ],
             'initialSession' => $activeSessionData,
             'exercises' => $exercises,
+            'nextLesson' => $nextLesson ? [
+                'title' => $nextLesson->title,
+                'slug' => $nextLesson->slug,
+            ] : null,
         ]);
     }
 }

@@ -5,6 +5,7 @@ import axios from 'axios';
 import UserLayout from '@/Layouts/UserLayout.vue';
 import AppCard from '@/Components/AppCard.vue';
 import AppButton from '@/Components/AppButton.vue';
+import Breadcrumbs from '@/Components/Breadcrumbs.vue';
 import Terminal from '@/Components/Terminal.vue';
 
 interface SessionData {
@@ -63,6 +64,7 @@ interface Props {
     };
     initialSession?: SessionData | null;
     exercises?: ExerciseItem[];
+    nextLesson?: { title: string; slug: string } | null;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -96,6 +98,10 @@ const lastCheckResult = ref<{
 
 const currentExercise = computed(() => {
     return exercisesList.value[activeExerciseIndex.value] || null;
+});
+
+const allExercisesPassed = computed(() => {
+    return exercisesList.value.length > 0 && exercisesList.value.every((ex) => ex.has_passed);
 });
 
 const remainingHintsCount = computed(() => {
@@ -341,7 +347,7 @@ const escapeHtml = (str: string) =>
 const formatInstruction = (text: string) => {
     if (!text) return '';
     const escaped = escapeHtml(text);
-    return escaped.replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-surface-card text-brand-primary-light font-mono text-xs border border-border/70 font-semibold">$1</code>');
+    return escaped.replace(/`([^`]+)`/g, '<code class="inline-block max-w-full overflow-x-auto align-bottom px-1.5 py-0.5 rounded bg-surface-card text-brand-primary-light font-mono text-xs border border-border/70 font-semibold whitespace-nowrap">$1</code>');
 };
 
 onMounted(() => {
@@ -363,42 +369,31 @@ onBeforeUnmount(() => {
 
         <!-- Container Utama: Lebih lega, ergonomis, dan tidak mepet -->
         <div class="py-5 lg:py-7 space-y-6 max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8">
-            <!-- Breadcrumbs Navigasi yang Elegan -->
-            <nav aria-label="Breadcrumb" class="flex items-center justify-between gap-3 text-xs sm:text-sm text-text-muted font-medium pb-1 border-b border-border/40">
-                <div class="flex flex-wrap items-center gap-x-2 gap-y-1 py-0.5">
-                    <Link :href="route('dashboard')" class="hover:text-brand-primary-light transition-colors flex items-center gap-1.5">
-                        <svg class="w-4 h-4 shrink-0 -translate-y-px text-text-dim" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
-                        </svg>
-                        <span>Dashboard</span>
-                    </Link>
-                    <span class="text-text-dim select-none" aria-hidden="true">/</span>
-                    <Link :href="route('modules.show', module.slug)" class="hover:text-brand-primary-light transition-colors">
-                        {{ module.title }}
-                    </Link>
-                    <span class="text-text-dim select-none" aria-hidden="true">/</span>
-                    <Link :href="route('lessons.show', [module.slug, lesson.slug])" class="hover:text-brand-primary-light transition-colors">
-                        {{ lesson.title }}
-                    </Link>
-                    <span class="text-text-dim select-none" aria-hidden="true">/</span>
-                    <span class="text-ink font-semibold flex items-center gap-2" aria-current="page">
-                        <span class="w-2 h-2 rounded-full bg-brand-primary inline-block"></span>
-                        <span>Ruang Praktik & Latihan</span>
-                    </span>
-                </div>
+            <!-- Breadcrumbs Navigasi -->
+            <div class="flex items-center justify-between gap-3">
+                <Breadcrumbs
+                    class="min-w-0"
+                    :items="[
+                        { label: 'Beranda', href: route('dashboard') },
+                        { label: module.title, href: route('modules.show', module.slug) },
+                        { label: lesson.title, href: route('lessons.show', [module.slug, lesson.slug]) },
+                        { label: 'Ruang Praktik & Latihan' },
+                    ]"
+                />
 
-                <div class="hidden md:flex items-center gap-3">
-                    <Link
-                        :href="route('lessons.show', [module.slug, lesson.slug])"
-                        class="text-xs text-text-muted hover:text-text-primary transition-colors flex items-center gap-1.5"
-                    >
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                        </svg>
-                        <span>Baca Materi Pelajaran</span>
-                    </Link>
-                </div>
-            </nav>
+                <AppButton
+                    :href="route('lessons.show', [module.slug, lesson.slug])"
+                    variant="secondary"
+                    size="sm"
+                    class="shrink-0 max-sm:w-10 max-sm:px-0"
+                    aria-label="Baca materi pelajaran"
+                >
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                    <span class="hidden sm:inline">Baca Materi Pelajaran</span>
+                </AppButton>
+            </div>
 
             <!-- Error Banner Global -->
             <div
@@ -534,7 +529,7 @@ onBeforeUnmount(() => {
                                     </div>
 
                                     <div class="flex items-center gap-3">
-                                        <span class="text-xs font-mono text-text-dim px-2 py-0.5 rounded bg-surface-base border border-border/60">
+                                        <span class="text-xs font-mono text-text-dim px-2 py-0.5 rounded bg-surface-base border border-border/60 shrink-0 whitespace-nowrap">
                                             {{ currentExercise.unlocked_hints.length }} / {{ currentExercise.total_hints }} dibuka
                                         </span>
                                         <svg
@@ -647,6 +642,51 @@ onBeforeUnmount(() => {
                         <!-- Empty State Bila Tidak Ada Latihan -->
                         <AppCard v-else class="p-8 border-border text-center text-text-muted text-sm">
                             Belum ada latihan yang tersedia pada pelajaran ini.
+                        </AppCard>
+
+                        <!-- Ringkasan Selesai: Arahkan ke Pelajaran Berikutnya / Modul -->
+                        <AppCard v-if="allExercisesPassed" class="border-brand-primary/40 space-y-4">
+                            <div class="flex items-start gap-3">
+                                <span class="w-9 h-9 rounded-full bg-brand-primary/15 border border-brand-primary/30 text-brand-primary-light flex items-center justify-center font-bold shrink-0">✓</span>
+                                <div class="space-y-1">
+                                    <h3 class="font-display text-base font-bold text-ink">Semua latihan selesai!</h3>
+                                    <p class="text-xs text-text-muted leading-relaxed">
+                                        Anda telah menyelesaikan seluruh latihan pada pelajaran ini. Lanjutkan ke langkah berikutnya.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col gap-2.5">
+                                <AppButton
+                                    v-if="nextLesson"
+                                    variant="primary"
+                                    size="md"
+                                    class="w-full"
+                                    :href="route('lessons.show', [module.slug, nextLesson.slug])"
+                                >
+                                    <span>Lanjut ke Pelajaran Berikutnya</span>
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                                    </svg>
+                                </AppButton>
+                                <AppButton
+                                    v-else
+                                    variant="primary"
+                                    size="md"
+                                    class="w-full"
+                                    :href="route('modules.show', module.slug)"
+                                >
+                                    <span>Kembali ke Modul</span>
+                                </AppButton>
+                                <AppButton
+                                    variant="secondary"
+                                    size="md"
+                                    class="w-full"
+                                    :href="route('lessons.show', [module.slug, lesson.slug])"
+                                >
+                                    <span>Kembali ke Materi</span>
+                                </AppButton>
+                            </div>
                         </AppCard>
 
                         <!-- Peringatan Berkas Non-Persisten (FR-TERM-05) yang Bersahabat -->

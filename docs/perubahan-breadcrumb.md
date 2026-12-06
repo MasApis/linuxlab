@@ -48,6 +48,15 @@ Tidak membuat komponen breadcrumb bersama. Markup memang mirip, tetapi tiap hala
 - Cek browser pada 1311px dan 375px: transform `-translate-y-px` terpasang di kelima halaman, ikon rumah sejajar dengan teks, breadcrumb turun baris tanpa scroll horizontal.
 - Catatan: `Forum/Show` tidak bisa dibuka di browser saat itu karena belum ada pertanyaan di database; kelasnya sama dengan empat halaman lain dan lolos `vue-tsc`.
 
+## Revisi 2026-12-07 — breadcrumb jadi path bar
+
+Permintaan pengguna: breadcrumb dan tautan "Baca Materi Pelajaran" terlihat seperti teks biasa. Keputusan lama (tanpa komponen bersama) dibatalkan.
+
+- Breadcrumb kini satu komponen `resources/js/Components/Breadcrumbs.vue`, dipakai di lima halaman yang sama.
+- Bentuknya bar tipis: `rounded-lg border border-border bg-surface-card`, pemisah `/` monospace, crumb aktif `text-ink font-semibold` + titik `bg-brand-primary`, tautan punya hover fill dan focus ring.
+- Perbedaan per halaman yang dulu jadi alasan markup terpisah kini diserap komponen: titik hijau selalu ada di crumb aktif, tautan kanan Practice dipindah keluar `nav` menjadi `AppButton` "Baca Materi Pelajaran" (ikon saja 40x40 di bawah `sm`), label "Dashboard" diseragamkan jadi "Beranda", `truncate` judul diganti wrap.
+- `npm run build` (vue-tsc + vite) dan `php artisan test` (101 test, 599 assertion) lulus. Dicek di browser: 1311px dan 390px, mode terang dan gelap, lima halaman.
+
 ## Pesan commit
 
 ```

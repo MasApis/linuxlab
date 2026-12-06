@@ -173,6 +173,24 @@ test('tombol mulai praktik mengarah ke route praktik sederhana bertuliskan judul
     );
 });
 
+test('halaman praktik mengirim pelajaran berikutnya dan null pada pelajaran terakhir', function () {
+    $user = User::factory()->create();
+    $module = Module::factory()->create(['is_published' => true]);
+    $lesson1 = Lesson::factory()->create(['module_id' => $module->id, 'order' => 1]);
+    $lesson2 = Lesson::factory()->create(['module_id' => $module->id, 'order' => 2]);
+
+    $this->actingAs($user)->get("/lessons/{$lesson1->slug}/practice")
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('nextLesson.slug', $lesson2->slug)
+            ->where('nextLesson.title', $lesson2->title)
+        );
+
+    $this->actingAs($user)->get("/lessons/{$lesson2->slug}/practice")
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('nextLesson', null));
+});
+
 test('menghapus modul menghapus pelajaran di bawahnya secara cascade', function () {
     $module = Module::factory()->create();
     $lesson = Lesson::factory()->create(['module_id' => $module->id]);

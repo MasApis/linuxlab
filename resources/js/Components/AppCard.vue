@@ -16,7 +16,7 @@ withDefaults(defineProps<Props>(), {
 
 <template>
     <div
-        class="rounded-card border border-border bg-surface-card transition-all duration-200"
+        class="rounded-card border border-border bg-surface-card text-text-secondary text-sm transition-all duration-200"
         :class="{
             'hover:border-border-focus hover:bg-surface-card-hover hover:shadow-md hover:shadow-black/[0.06]': hoverable,
             'p-4': compact,
@@ -44,10 +44,8 @@ withDefaults(defineProps<Props>(), {
             </div>
         </div>
 
-        <!-- Body Content -->
-        <div class="text-text-secondary text-sm">
-            <slot />
-        </div>
+        <!-- Body Content (slot langsung agar space-y-* di kartu berlaku) -->
+        <slot />
 
         <!-- Footer -->
         <div
