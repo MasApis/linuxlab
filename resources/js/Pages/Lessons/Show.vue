@@ -69,7 +69,7 @@ const formattedContent = computed(() => {
     const parseInline = (text: string) => {
         let escaped = escapeHtml(text);
         // Inline code `code`
-        escaped = escaped.replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-surface-base text-brand-primary-light font-mono text-xs border border-border/80">$1</code>');
+        escaped = escaped.replace(/`([^`]+)`/g, '<code class="inline-block max-w-full overflow-x-auto align-bottom px-1.5 py-0.5 rounded bg-surface-base text-brand-primary-light font-mono text-xs border border-border/80 whitespace-nowrap">$1</code>');
         // Bold **text**
         escaped = escaped.replace(/\*\*([^*]+)\*\*/g, '<strong class="text-ink font-semibold">$1</strong>');
         // Italic *text*
@@ -454,12 +454,12 @@ const formattedContent = computed(() => {
                             Daftar Pelajaran Modul Ini
                         </h4>
 
-                        <div class="space-y-1.5 divide-y divide-border/40">
+                        <div class="space-y-1">
                             <Link
                                 v-for="item in moduleLessons"
                                 :key="item.id"
                                 :href="route('lessons.show', [module.slug, item.slug])"
-                                class="flex items-center justify-between py-2 px-2.5 rounded-lg text-xs transition-colors"
+                                class="flex items-center justify-between gap-2 py-2.5 px-2.5 rounded-lg text-xs transition-colors"
                                 :class="[
                                     item.slug === lesson.slug
                                         ? 'bg-brand-primary/15 text-brand-primary-light font-semibold border border-brand-primary/30'

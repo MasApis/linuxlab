@@ -341,7 +341,7 @@ const escapeHtml = (str: string) =>
 const formatInstruction = (text: string) => {
     if (!text) return '';
     const escaped = escapeHtml(text);
-    return escaped.replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-surface-card text-brand-primary-light font-mono text-xs border border-border/70 font-semibold">$1</code>');
+    return escaped.replace(/`([^`]+)`/g, '<code class="inline-block max-w-full overflow-x-auto align-bottom px-1.5 py-0.5 rounded bg-surface-card text-brand-primary-light font-mono text-xs border border-border/70 font-semibold whitespace-nowrap">$1</code>');
 };
 
 onMounted(() => {
@@ -534,7 +534,7 @@ onBeforeUnmount(() => {
                                     </div>
 
                                     <div class="flex items-center gap-3">
-                                        <span class="text-xs font-mono text-text-dim px-2 py-0.5 rounded bg-surface-base border border-border/60">
+                                        <span class="text-xs font-mono text-text-dim px-2 py-0.5 rounded bg-surface-base border border-border/60 shrink-0 whitespace-nowrap">
                                             {{ currentExercise.unlocked_hints.length }} / {{ currentExercise.total_hints }} dibuka
                                         </span>
                                         <svg
