@@ -95,7 +95,7 @@ const maxWidthClass = computed(() => {
                     @click="close"
                 >
                     <div
-                        class="absolute inset-0 bg-ink/40"
+                        class="absolute inset-0 bg-console/40"
                     />
                 </div>
             </Transition>

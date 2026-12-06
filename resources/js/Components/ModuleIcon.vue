@@ -15,14 +15,14 @@ const props = withDefaults(defineProps<Props>(), {
 const palette = computed(() => {
     switch (props.order) {
         case 2:
-            return { bg: '#D6EEFF', fg: '#095F8F' };
+            return 'bg-module-blue text-brand-tertiary-light';
         case 3:
-            return { bg: '#FFE9C7', fg: '#A35C00' };
+            return 'bg-module-orange text-brand-secondary-light';
         case 4:
-            return { bg: '#EFE0FF', fg: '#7B3FC4' };
+            return 'bg-module-purple text-module-purple-text';
         case 1:
         default:
-            return { bg: '#D7FFB8', fg: '#2F6E00' };
+            return 'bg-module-green text-brand-primary-light';
     }
 });
 </script>
@@ -30,7 +30,7 @@ const palette = computed(() => {
 <template>
     <div
         class="w-12 h-12 rounded-full flex items-center justify-center shrink-0"
-        :style="{ backgroundColor: palette.bg, color: palette.fg }"
+        :class="palette"
         aria-hidden="true"
     >
         <!-- Modul 1: folder-tree -->

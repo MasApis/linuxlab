@@ -26,6 +26,11 @@
 - **Sertifikat Kelulusan Resmi**: Terbit otomatis satu kali setelah menyelesaikan 100% seluruh modul terbitan, berformat PDF, dan dapat diverifikasi secara publik via kode unik.
 - **Forum Diskusi Terintegrasi**: Diskusi tanya-jawab yang terikat langsung pada bab materi pelajaran dengan dukungan upvote dan penanda jawaban terbaik.
 - **Panel Administrator**: Manajemen penuh modul, pelajaran, latihan, hint, validator JSON, moderasi forum, kelola pengguna, dan statistik sistem.
+- **Mode Terang dan Gelap** — Pilih tema antarmuka dari ikon di kanan atas header.
+
+### Mengganti tema
+
+Klik ikon **bulan** untuk beralih ke mode gelap atau ikon **matahari** untuk kembali ke mode terang. Pilihan tersimpan di browser dan tetap berlaku setelah halaman dimuat ulang. Jika belum pernah memilih, LinuxLab mengikuti tema perangkat. Terminal praktik selalu memakai tema gelap.
 
 ---
 

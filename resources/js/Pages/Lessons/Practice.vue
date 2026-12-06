@@ -403,7 +403,7 @@ onBeforeUnmount(() => {
             <!-- Error Banner Global -->
             <div
                 v-if="errorMessage"
-                class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm flex items-start justify-between gap-4 shadow-sm"
+                class="p-4 rounded-xl bg-error-surface border border-error-border text-error-text text-sm flex items-start justify-between gap-4 shadow-sm"
             >
                 <div class="flex items-center gap-3">
                     <svg class="w-5 h-5 text-red-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -423,23 +423,23 @@ onBeforeUnmount(() => {
             <!-- Warning Gateway Offline Banner Jika Koneksi WebSocket Gagal -->
             <div
                 v-if="connectionStatus === 'error' && currentSession?.status === 'active'"
-                class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm"
+                class="p-4 rounded-xl bg-warning-soft border border-warning-border text-warning-heading text-xs sm:text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm"
             >
                 <div class="flex items-start gap-3">
-                    <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-5 h-5 text-warning-icon shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                     <div class="space-y-1">
-                        <div class="font-bold text-amber-800">Layanan Terminal Gateway (WebSocket Port 3001) Belum Aktif</div>
+                        <div class="font-bold text-warning-text">Layanan Terminal Gateway (WebSocket Port 3001) Belum Aktif</div>
                         <p class="text-text-muted text-xs leading-relaxed">
                             Container sudah aktif di latar belakang, namun shell belum terhubung ke browser. Jalankan perintah berikut pada terminal server Anda:
-                            <code class="px-2 py-0.5 ml-1 bg-white text-brand-primary-light font-mono rounded border border-amber-200 font-bold">npm run terminal-gateway</code>
+                            <code class="px-2 py-0.5 ml-1 bg-surface-card text-brand-primary-light font-mono rounded border border-warning-border font-bold">npm run terminal-gateway</code>
                         </p>
                     </div>
                 </div>
                 <button
                     @click="retryTerminalConnection"
-                    class="px-3.5 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300 rounded-lg text-xs font-semibold shrink-0 transition-colors flex items-center justify-center gap-1.5"
+                    class="px-3.5 py-1.5 bg-warning-surface hover:bg-warning-hover text-warning-text border border-warning-border-strong rounded-lg text-xs font-semibold shrink-0 transition-colors flex items-center justify-center gap-1.5"
                 >
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -470,7 +470,7 @@ onBeforeUnmount(() => {
                                 <span
                                     v-if="ex.has_passed"
                                     class="w-4 h-4 rounded-full flex items-center justify-center text-[10px]"
-                                    :class="activeExerciseIndex === idx ? 'bg-white text-brand-primary-light' : 'bg-brand-primary/15 text-brand-primary-light border border-brand-primary/30'"
+                                    :class="activeExerciseIndex === idx ? 'bg-surface-card text-brand-primary-light' : 'bg-brand-primary/15 text-brand-primary-light border border-brand-primary/30'"
                                     title="Latihan ini telah selesai"
                                 >
                                     ✓
@@ -485,8 +485,8 @@ onBeforeUnmount(() => {
                                 <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-brand-primary/10 text-brand-primary-light border border-brand-primary/20">
                                     Tingkat: Pemula
                                 </span>
-                                <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-100 border border-amber-200 text-amber-800 text-xs font-semibold">
-                                    <svg class="w-4 h-4 text-amber-600" fill="currentColor" viewBox="0 0 20 20">
+                                <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-warning-surface border border-warning-border text-warning-text text-xs font-semibold">
+                                    <svg class="w-4 h-4 text-warning-icon" fill="currentColor" viewBox="0 0 20 20">
                                         <path d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" />
                                     </svg>
                                     <span>+{{ currentExercise.points }} Poin</span>
@@ -526,7 +526,7 @@ onBeforeUnmount(() => {
                                     @click="isHintAccordionOpen = !isHintAccordionOpen"
                                     class="w-full flex items-center justify-between p-4 hover:bg-surface-elevated/70 transition-colors text-left"
                                 >
-                                    <div class="flex items-center gap-2.5 text-amber-700 font-semibold text-xs sm:text-sm">
+                                    <div class="flex items-center gap-2.5 text-warning-link font-semibold text-xs sm:text-sm">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
                                         </svg>
@@ -556,9 +556,9 @@ onBeforeUnmount(() => {
                                         <div
                                             v-for="h in currentExercise.unlocked_hints"
                                             :key="h.id"
-                                            class="p-3.5 rounded-lg bg-amber-50 border border-amber-200 text-xs sm:text-sm text-text-secondary space-y-1.5"
+                                            class="p-3.5 rounded-lg bg-warning-soft border border-warning-border text-xs sm:text-sm text-text-secondary space-y-1.5"
                                         >
-                                            <div class="font-bold text-amber-800 text-xs flex items-center gap-1.5">
+                                            <div class="font-bold text-warning-text text-xs flex items-center gap-1.5">
                                                 <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
                                                 <span>Petunjuk #{{ h.order }}</span>
                                             </div>
@@ -578,7 +578,7 @@ onBeforeUnmount(() => {
                                             v-if="remainingHintsCount > 0"
                                             @click="requestHint"
                                             :disabled="isRequestingHint"
-                                            class="px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300 text-xs font-semibold transition-all disabled:opacity-50 flex items-center justify-center gap-1.5 shrink-0 shadow-sm"
+                                            class="px-3 py-1.5 rounded-lg bg-warning-surface hover:bg-warning-hover text-warning-text border border-warning-border-strong text-xs font-semibold transition-all disabled:opacity-50 flex items-center justify-center gap-1.5 shrink-0 shadow-sm"
                                         >
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
@@ -599,7 +599,7 @@ onBeforeUnmount(() => {
                                 :class="[
                                     lastCheckResult.is_correct
                                         ? 'bg-brand-primary/10 border-brand-primary/40 text-text-primary'
-                                        : 'bg-red-50 border-red-200 text-red-800'
+                                        : 'bg-error-surface border-error-border text-error-text'
                                 ]"
                             >
                                 <div class="flex items-center justify-between gap-3">
@@ -633,7 +633,7 @@ onBeforeUnmount(() => {
                                 <div v-if="lastCheckResult.is_correct && activeExerciseIndex < exercisesList.length - 1" class="pt-2">
                                     <button
                                         @click="goToNextExercise"
-                                        class="w-full py-2.5 px-4 bg-brand-primary hover:bg-brand-primary-hover text-white font-bold rounded-button text-xs sm:text-sm transition-all flex items-center justify-center gap-2 shadow-[0_4px_0_0_#245700] active:translate-y-[4px] active:shadow-none"
+                                        class="w-full py-2.5 px-4 bg-brand-primary hover:bg-brand-primary-hover text-white font-bold rounded-button text-xs sm:text-sm transition-all flex items-center justify-center gap-2 shadow-[0_4px_0_0_var(--button-shadow-primary)] active:translate-y-[4px] active:shadow-none"
                                     >
                                         <span>Lanjut ke Latihan {{ exercisesList[activeExerciseIndex + 1].order }}</span>
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -650,8 +650,8 @@ onBeforeUnmount(() => {
                         </AppCard>
 
                         <!-- Peringatan Berkas Non-Persisten (FR-TERM-05) yang Bersahabat -->
-                        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-1">
-                            <div class="flex items-center gap-1.5 font-bold text-amber-700">
+                        <div class="p-3.5 rounded-xl bg-warning-soft border border-warning-border text-warning-heading text-xs space-y-1">
+                            <div class="flex items-center gap-1.5 font-bold text-warning-link">
                                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
@@ -700,7 +700,7 @@ onBeforeUnmount(() => {
                             <AppButton
                                 variant="secondary"
                                 size="md"
-                                class="w-full justify-center text-xs text-brand-danger hover:text-brand-danger-hover hover:border-brand-danger/50"
+                                class="w-full justify-center text-xs text-brand-danger dark:text-brand-danger-light hover:text-brand-danger-hover hover:border-brand-danger/50"
                                 :disabled="isLoading"
                                 @click="endSession"
                             >
@@ -726,22 +726,22 @@ onBeforeUnmount(() => {
 
                 <!-- PANEL KANAN: Terminal Linux Interaktif (60%) Sesuai Wireframe -->
                 <section
-                    class="w-full flex flex-col rounded-2xl overflow-hidden border border-border bg-[#060e20] shadow-2xl transition-all"
+                    class="w-full flex flex-col rounded-2xl overflow-hidden border border-border bg-console-terminal shadow-2xl transition-all"
                     :class="[
                         isFullscreen ? 'fixed inset-4 z-50 h-[calc(100vh-2rem)]' : 'lg:w-[60%] xl:w-[63%] min-h-[600px] h-full flex-1'
                     ]"
                 >
                     <!-- macOS/Linux Window Header Bar -->
-                    <div class="bg-white/5 px-4 py-3 flex items-center justify-between border-b border-white/10 select-none shrink-0">
+                    <div class="bg-on-color/5 px-4 py-3 flex items-center justify-between border-b border-on-color/10 select-none shrink-0">
                         <div class="flex items-center gap-3">
                             <div class="flex items-center gap-1.5">
                                 <button @click="endSession" title="Tutup / Akhiri Sesi" class="w-3 h-3 rounded-full bg-red-500/90 hover:opacity-80 transition-opacity cursor-pointer"></button>
                                 <button @click="resetSession" title="Reset Sesi" class="w-3 h-3 rounded-full bg-yellow-500/90 hover:opacity-80 transition-opacity cursor-pointer"></button>
                                 <button @click="toggleFullscreen" title="Layar Penuh" class="w-3 h-3 rounded-full bg-green-500/90 hover:opacity-80 transition-opacity cursor-pointer"></button>
                             </div>
-                            <div class="h-4 w-px bg-white/10"></div>
+                            <div class="h-4 w-px bg-on-color/10"></div>
                             <span class="font-mono text-xs text-white/60 flex items-center gap-1.5">
-                                <span class="text-[#58cc02]">&gt;_</span>
+                                <span class="text-console-prompt">&gt;_</span>
                                 <span>bash — student@linuxlab: ~ (Ubuntu 22.04 LTS)</span>
                             </span>
                         </div>
@@ -749,7 +749,7 @@ onBeforeUnmount(() => {
                         <div class="flex items-center gap-2 text-white/40">
                             <button
                                 @click="clearTerminal"
-                                class="p-1.5 hover:text-[#58cc02] hover:bg-white/10 rounded-md transition-colors text-xs flex items-center gap-1.5"
+                                class="p-1.5 hover:text-console-prompt hover:bg-on-color/10 rounded-md transition-colors text-xs flex items-center gap-1.5"
                                 title="Bersihkan Layar Terminal (Ctrl + L)"
                             >
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -760,7 +760,7 @@ onBeforeUnmount(() => {
 
                             <button
                                 @click="toggleFullscreen"
-                                class="p-1.5 hover:text-[#58cc02] hover:bg-white/10 rounded-md transition-colors"
+                                class="p-1.5 hover:text-console-prompt hover:bg-on-color/10 rounded-md transition-colors"
                                 :title="isFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'"
                             >
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -772,7 +772,7 @@ onBeforeUnmount(() => {
                     </div>
 
                     <!-- Sub-Header: Indikator Status Koneksi Real-Time & Countdown Timer -->
-                    <div class="bg-black/30 px-4 py-2.5 border-b border-white/10 flex items-center justify-between text-xs font-mono shrink-0">
+                    <div class="bg-black/30 px-4 py-2.5 border-b border-on-color/10 flex items-center justify-between text-xs font-mono shrink-0">
                         <!-- Indikator Status Akurat (Tidak Macet di 'Menghubungkan') -->
                         <div class="flex items-center gap-2.5">
                             <span
@@ -784,7 +784,7 @@ onBeforeUnmount(() => {
                                         ? 'bg-amber-400 animate-pulse'
                                         : connectionStatus === 'error'
                                         ? 'bg-red-400'
-                                        : 'bg-white/30'
+                                        : 'bg-on-color/30'
                                 ]"
                             ></span>
                             <span class="text-white/60">
@@ -812,7 +812,7 @@ onBeforeUnmount(() => {
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
                                 <span>Sisa Waktu:</span>
-                                <span class="font-bold text-white bg-white/10 px-2 py-0.5 rounded border border-white/10">
+                                <span class="font-bold text-white bg-on-color/10 px-2 py-0.5 rounded border border-on-color/10">
                                     {{ formattedTime }}
                                 </span>
                             </div>
@@ -831,7 +831,7 @@ onBeforeUnmount(() => {
                     </div>
 
                     <!-- xterm.js Terminal Canvas Component -->
-                    <div class="flex-1 w-full relative min-h-[440px] bg-[#060e20]">
+                    <div class="flex-1 w-full relative min-h-[440px] bg-console-terminal">
                         <Terminal
                             ref="terminalRef"
                             :wsToken="currentSession?.status === 'active' ? currentSession?.ws_token : null"
@@ -844,7 +844,7 @@ onBeforeUnmount(() => {
                     </div>
 
                     <!-- Footer Status Bar Terminal Sesuai Wireframe -->
-                    <div class="bg-white/5 px-4 py-2.5 border-t border-white/10 flex items-center justify-between text-xs font-mono text-white/50 select-none shrink-0">
+                    <div class="bg-on-color/5 px-4 py-2.5 border-t border-on-color/10 flex items-center justify-between text-xs font-mono text-white/50 select-none shrink-0">
                         <div class="flex items-center gap-3">
                             <span class="text-emerald-400/90 flex items-center gap-1.5">
                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
@@ -858,7 +858,7 @@ onBeforeUnmount(() => {
                             <span class="hidden md:inline">User: student (non-root)</span>
                             <span class="hidden md:inline text-white/20">|</span>
                             <span class="text-[11px] text-white/60">
-                                Tips: <kbd class="px-1.5 py-0.5 bg-white/10 rounded border border-white/10 text-white font-sans font-semibold">Ctrl</kbd> + <kbd class="px-1.5 py-0.5 bg-white/10 rounded border border-white/10 text-white font-sans font-semibold">L</kbd> untuk bersihkan
+                                Tips: <kbd class="px-1.5 py-0.5 bg-on-color/10 rounded border border-on-color/10 text-white font-sans font-semibold">Ctrl</kbd> + <kbd class="px-1.5 py-0.5 bg-on-color/10 rounded border border-on-color/10 text-white font-sans font-semibold">L</kbd> untuk bersihkan
                             </span>
                         </div>
                     </div>

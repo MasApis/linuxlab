@@ -19,9 +19,9 @@ const getModuleBadgeColor = (order: number) => {
         case 1:
             return 'bg-brand-primary/10 text-brand-primary-light border-brand-primary/30';
         case 2:
-            return 'bg-brand-secondary/10 text-brand-secondary border-brand-secondary/30';
+            return 'bg-brand-secondary/10 text-brand-secondary dark:text-brand-secondary-light border-brand-secondary/30';
         case 3:
-            return 'bg-brand-tertiary/10 text-brand-tertiary border-brand-tertiary/30';
+            return 'bg-brand-tertiary/10 text-brand-tertiary dark:text-brand-tertiary-light border-brand-tertiary/30';
         default:
             return 'bg-surface-elevated text-text-muted border-border';
     }
@@ -93,7 +93,7 @@ const getModuleBadgeColor = (order: number) => {
                                 <span class="tabular-nums text-text-muted font-semibold">
                                     {{ module.completion_percentage ?? 0 }}%
                                     <span v-if="(module.completion_percentage ?? 0) === 100" class="text-brand-primary-light">(Selesai)</span>
-                                    <span v-else-if="(module.completion_percentage ?? 0) > 0" class="text-brand-secondary">(Sedang Berjalan)</span>
+                                    <span v-else-if="(module.completion_percentage ?? 0) > 0" class="text-brand-secondary dark:text-brand-secondary-light">(Sedang Berjalan)</span>
                                     <span v-else class="text-text-dim">(Belum Dimulai)</span>
                                 </span>
                             </div>

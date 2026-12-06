@@ -28,14 +28,14 @@ const variantClasses = computed(() => {
         case 'secondary':
             return 'bg-surface-card text-text-muted border-border shadow-none hover:border-border-focus hover:text-text-primary active:bg-surface-high';
         case 'accent':
-            return 'bg-brand-tertiary text-white border-transparent shadow-[0_4px_0_0_#1899d6] hover:brightness-105 active:translate-y-[4px] active:shadow-none';
+            return 'bg-brand-tertiary text-white border-transparent shadow-[0_4px_0_0_var(--button-shadow-tertiary)] hover:brightness-105 active:translate-y-[4px] active:shadow-none';
         case 'danger':
-            return 'bg-brand-danger text-white border-transparent shadow-[0_4px_0_0_#9e1f1f] hover:brightness-105 active:translate-y-[4px] active:shadow-none';
+            return 'bg-brand-danger text-white border-transparent shadow-[0_4px_0_0_var(--button-shadow-danger)] hover:brightness-105 active:translate-y-[4px] active:shadow-none';
         case 'ghost':
             return 'bg-transparent text-text-muted border-transparent shadow-none hover:text-text-primary hover:bg-surface-high active:bg-surface-highest';
         case 'primary':
         default:
-            return 'bg-brand-primary text-white border-transparent shadow-[0_4px_0_0_#245700] hover:brightness-125 active:translate-y-[4px] active:shadow-none';
+            return 'bg-brand-primary text-white border-transparent shadow-[0_4px_0_0_var(--button-shadow-primary)] hover:brightness-125 active:translate-y-[4px] active:shadow-none';
     }
 });
 

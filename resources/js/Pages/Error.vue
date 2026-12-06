@@ -36,7 +36,7 @@ const description = computed(() => {
     <Head :title="title" />
     <div class="min-h-screen bg-surface-base flex flex-col items-center justify-center p-6">
         <div class="text-center max-w-md mx-auto">
-            <p class="font-display text-6xl font-bold text-brand-primary mb-2">
+            <p class="font-display text-6xl font-bold text-brand-primary dark:text-brand-primary-light mb-2">
                 {{ status }}
             </p>
             <h1 class="font-display text-2xl font-bold text-ink mb-3">

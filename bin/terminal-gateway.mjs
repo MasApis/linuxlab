@@ -107,21 +107,17 @@ wss.on('connection', (ws, request, sessionData) => {
     // script -qec "docker exec -it ..." /dev/null mengalokasikan PTY nyata di Linux
     let termProcess = null;
 
-    try {
+    if (process.platform === 'win32') {
+        // Alokasikan PTY di dalam container saat gateway berjalan di Windows.
+        termProcess = spawn('docker', [
+            'exec', '-i', '-e', 'TERM=xterm-256color',
+            containerId, 'script', '-qefc', '/bin/bash', '/dev/null',
+        ]);
+    } else {
         termProcess = spawn('script', [
             '-qec',
             `docker exec -it -e TERM=xterm-256color ${containerId} /bin/bash`,
             '/dev/null',
-        ]);
-    } catch (e) {
-        // Fallback jika utilitas script tidak tersedia
-        console.warn('[Gateway] Fallback ke docker exec langsung tanpa script PTY wrapper');
-        termProcess = spawn('docker', [
-            'exec',
-            '-i',
-            '-e', 'TERM=xterm-256color',
-            containerId,
-            '/bin/bash',
         ]);
     }
 

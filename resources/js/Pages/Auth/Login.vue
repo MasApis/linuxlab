@@ -45,7 +45,7 @@ const submit = () => {
             v-if="success || status"
             class="mb-4 p-3 rounded-button bg-brand-primary/10 border border-brand-primary/30 text-brand-primary-light text-xs sm:text-sm flex items-center gap-2"
         >
-            <svg class="w-4 h-4 shrink-0 text-brand-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-4 h-4 shrink-0 text-brand-primary dark:text-brand-primary-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
             </svg>
             <span>{{ success || status }}</span>
@@ -74,7 +74,7 @@ const submit = () => {
             <div>
                 <div class="flex items-center justify-between gap-3 mb-1.5">
                     <label for="password" class="text-xs font-semibold text-text-muted">
-                        Password <span class="text-brand-danger ml-0.5">*</span>
+                        Password <span class="text-brand-danger dark:text-brand-danger-light ml-0.5">*</span>
                     </label>
                     <Link
                         v-if="canResetPassword"
@@ -117,7 +117,7 @@ const submit = () => {
                         </svg>
                     </button>
                 </div>
-                <p v-if="form.errors.password" class="text-xs text-brand-danger mt-1">
+                <p v-if="form.errors.password" class="text-xs text-brand-danger dark:text-brand-danger-light mt-1">
                     {{ form.errors.password }}
                 </p>
             </div>

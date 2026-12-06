@@ -122,7 +122,7 @@ const filteredQuestions = computed(() => {
                     <div class="flex items-center gap-3 shrink-0">
                         <Link :href="route('lessons.practice', lesson.slug)">
                             <AppButton variant="secondary" size="md">
-                                <svg class="w-4 h-4 mr-2 text-brand-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg class="w-4 h-4 mr-2 text-brand-primary dark:text-brand-primary-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                 </svg>
                                 Buka Praktik Terminal
@@ -182,7 +182,7 @@ const filteredQuestions = computed(() => {
                         <!-- Judul Pertanyaan -->
                         <div>
                             <label class="block text-xs font-semibold text-text-muted uppercase tracking-wider mb-1.5">
-                                Judul Pertanyaan <span class="text-brand-danger">*</span>
+                                Judul Pertanyaan <span class="text-brand-danger dark:text-brand-danger-light">*</span>
                             </label>
                             <input
                                 v-model="form.title"
@@ -191,7 +191,7 @@ const filteredQuestions = computed(() => {
                                 class="w-full px-4 py-2.5 rounded-xl bg-surface-card border-2 border-border text-text-primary text-sm placeholder:text-text-dim focus:outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/30 transition-all"
                                 required
                             />
-                            <p v-if="form.errors.title" class="mt-1 text-xs text-brand-danger">
+                            <p v-if="form.errors.title" class="mt-1 text-xs text-brand-danger dark:text-brand-danger-light">
                                 {{ form.errors.title }}
                             </p>
                         </div>
@@ -199,7 +199,7 @@ const filteredQuestions = computed(() => {
                         <!-- Isi Pertanyaan -->
                         <div>
                             <label class="block text-xs font-semibold text-text-muted uppercase tracking-wider mb-1.5">
-                                Rincian Pertanyaan & Konteks <span class="text-brand-danger">*</span>
+                                Rincian Pertanyaan & Konteks <span class="text-brand-danger dark:text-brand-danger-light">*</span>
                             </label>
                             <textarea
                                 v-model="form.body"
@@ -208,14 +208,14 @@ const filteredQuestions = computed(() => {
                                 class="w-full px-4 py-3 rounded-xl bg-surface-card border-2 border-border text-text-primary text-sm placeholder:text-text-dim focus:outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/30 transition-all font-sans leading-relaxed"
                                 required
                             ></textarea>
-                            <p v-if="form.errors.body" class="mt-1 text-xs text-brand-danger">
+                            <p v-if="form.errors.body" class="mt-1 text-xs text-brand-danger dark:text-brand-danger-light">
                                 {{ form.errors.body }}
                             </p>
                         </div>
 
                         <div class="flex items-center justify-between pt-2">
                             <span class="text-xs text-text-muted flex items-center gap-1.5">
-                                <svg class="w-4 h-4 text-brand-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg class="w-4 h-4 text-brand-primary dark:text-brand-primary-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
                                 Pertanyaan akan terhubung secara otomatis ke pelajaran ini.
@@ -319,16 +319,16 @@ const filteredQuestions = computed(() => {
                                         v-if="q.is_resolved"
                                         class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-mono text-[11px] font-semibold bg-brand-primary/10 text-brand-primary-light border border-brand-primary/30"
                                     >
-                                        <svg class="w-3.5 h-3.5 text-brand-primary" fill="currentColor" viewBox="0 0 20 20">
+                                        <svg class="w-3.5 h-3.5 text-brand-primary dark:text-brand-primary-light" fill="currentColor" viewBox="0 0 20 20">
                                             <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
                                         </svg>
                                         Terjawab
                                     </span>
                                     <span
                                         v-else
-                                        class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-mono text-[11px] font-semibold bg-brand-secondary/10 text-brand-secondary border border-brand-secondary/30"
+                                        class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-mono text-[11px] font-semibold bg-brand-secondary/10 text-brand-secondary dark:text-brand-secondary-light border border-brand-secondary/30"
                                     >
-                                        <svg class="w-3.5 h-3.5 text-brand-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <svg class="w-3.5 h-3.5 text-brand-secondary dark:text-brand-secondary-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                                         </svg>
                                         Menunggu Jawaban
@@ -354,7 +354,7 @@ const filteredQuestions = computed(() => {
                             <!-- Jawaban Counter Pill -->
                             <div class="sm:text-right shrink-0 flex sm:flex-col items-center sm:items-end gap-1.5 sm:gap-1">
                                 <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-surface-high border border-border text-xs font-semibold tabular-nums text-text-primary">
-                                    <svg class="w-4 h-4 text-brand-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg class="w-4 h-4 text-brand-primary dark:text-brand-primary-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                                     </svg>
                                     <span>{{ q.answers_count }} Jawaban</span>
