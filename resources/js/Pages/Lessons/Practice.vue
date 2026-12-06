@@ -5,6 +5,7 @@ import axios from 'axios';
 import UserLayout from '@/Layouts/UserLayout.vue';
 import AppCard from '@/Components/AppCard.vue';
 import AppButton from '@/Components/AppButton.vue';
+import Breadcrumbs from '@/Components/Breadcrumbs.vue';
 import Terminal from '@/Components/Terminal.vue';
 
 interface SessionData {
@@ -368,42 +369,31 @@ onBeforeUnmount(() => {
 
         <!-- Container Utama: Lebih lega, ergonomis, dan tidak mepet -->
         <div class="py-5 lg:py-7 space-y-6 max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8">
-            <!-- Breadcrumbs Navigasi yang Elegan -->
-            <nav aria-label="Breadcrumb" class="flex items-center justify-between gap-3 text-xs sm:text-sm text-text-muted font-medium pb-1 border-b border-border/40">
-                <div class="flex flex-wrap items-center gap-x-2 gap-y-1 py-0.5">
-                    <Link :href="route('dashboard')" class="hover:text-brand-primary-light transition-colors flex items-center gap-1.5">
-                        <svg class="w-4 h-4 shrink-0 -translate-y-px text-text-dim" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
-                        </svg>
-                        <span>Dashboard</span>
-                    </Link>
-                    <span class="text-text-dim select-none" aria-hidden="true">/</span>
-                    <Link :href="route('modules.show', module.slug)" class="hover:text-brand-primary-light transition-colors">
-                        {{ module.title }}
-                    </Link>
-                    <span class="text-text-dim select-none" aria-hidden="true">/</span>
-                    <Link :href="route('lessons.show', [module.slug, lesson.slug])" class="hover:text-brand-primary-light transition-colors">
-                        {{ lesson.title }}
-                    </Link>
-                    <span class="text-text-dim select-none" aria-hidden="true">/</span>
-                    <span class="text-ink font-semibold flex items-center gap-2" aria-current="page">
-                        <span class="w-2 h-2 rounded-full bg-brand-primary inline-block"></span>
-                        <span>Ruang Praktik & Latihan</span>
-                    </span>
-                </div>
+            <!-- Breadcrumbs Navigasi -->
+            <div class="flex items-center justify-between gap-3">
+                <Breadcrumbs
+                    class="min-w-0"
+                    :items="[
+                        { label: 'Beranda', href: route('dashboard') },
+                        { label: module.title, href: route('modules.show', module.slug) },
+                        { label: lesson.title, href: route('lessons.show', [module.slug, lesson.slug]) },
+                        { label: 'Ruang Praktik & Latihan' },
+                    ]"
+                />
 
-                <div class="hidden md:flex items-center gap-3">
-                    <Link
-                        :href="route('lessons.show', [module.slug, lesson.slug])"
-                        class="text-xs text-text-muted hover:text-text-primary transition-colors flex items-center gap-1.5"
-                    >
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                        </svg>
-                        <span>Baca Materi Pelajaran</span>
-                    </Link>
-                </div>
-            </nav>
+                <AppButton
+                    :href="route('lessons.show', [module.slug, lesson.slug])"
+                    variant="secondary"
+                    size="sm"
+                    class="shrink-0 max-sm:w-10 max-sm:px-0"
+                    aria-label="Baca materi pelajaran"
+                >
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                    <span class="hidden sm:inline">Baca Materi Pelajaran</span>
+                </AppButton>
+            </div>
 
             <!-- Error Banner Global -->
             <div

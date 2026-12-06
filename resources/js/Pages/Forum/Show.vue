@@ -3,6 +3,7 @@ import { Head, Link, useForm, usePage, router } from '@inertiajs/vue3';
 import UserLayout from '@/Layouts/UserLayout.vue';
 import AppCard from '@/Components/AppCard.vue';
 import AppButton from '@/Components/AppButton.vue';
+import Breadcrumbs from '@/Components/Breadcrumbs.vue';
 import type { Question, Answer } from '@/types';
 
 interface LessonContext {
@@ -65,30 +66,15 @@ const markBestAnswer = (answer: Answer) => {
 
         <div class="py-8 space-y-6">
             <!-- Breadcrumbs Navigation -->
-            <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm text-text-muted font-medium">
-                <Link :href="route('dashboard')" class="hover:text-brand-primary-light transition-colors flex items-center gap-1.5">
-                    <svg class="w-4 h-4 shrink-0 -translate-y-px" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
-                    </svg>
-                    <span>Beranda</span>
-                </Link>
-                <span class="text-text-dim select-none" aria-hidden="true">/</span>
-                <Link :href="route('modules.show', lesson.module.slug)" class="hover:text-brand-primary-light transition-colors">
-                    {{ lesson.module.title }}
-                </Link>
-                <span class="text-text-dim select-none" aria-hidden="true">/</span>
-                <Link :href="route('lessons.show', [lesson.module.slug, lesson.slug])" class="hover:text-brand-primary-light transition-colors">
-                    {{ lesson.title }}
-                </Link>
-                <span class="text-text-dim select-none" aria-hidden="true">/</span>
-                <Link :href="route('forum.index', lesson.slug)" class="hover:text-brand-primary-light transition-colors">
-                    Forum
-                </Link>
-                <span class="text-text-dim select-none" aria-hidden="true">/</span>
-                <span class="text-ink font-semibold truncate max-w-xs sm:max-w-md" aria-current="page">
-                    {{ question.title }}
-                </span>
-            </nav>
+            <Breadcrumbs
+                :items="[
+                    { label: 'Beranda', href: route('dashboard') },
+                    { label: lesson.module.title, href: route('modules.show', lesson.module.slug) },
+                    { label: lesson.title, href: route('lessons.show', [lesson.module.slug, lesson.slug]) },
+                    { label: 'Forum', href: route('forum.index', lesson.slug) },
+                    { label: question.title },
+                ]"
+            />
 
             <!-- Flash Notification -->
             <div
