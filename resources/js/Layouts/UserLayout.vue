@@ -24,7 +24,7 @@ const logout = () => {
 };
 
 // Penanda navigasi aktif: cocok persis/awalan, plus kasus khusus
-// - Forum aktif di /forum/* dan /lessons/*/forum (tujuan redirect /forum)
+// - Forum aktif di /forum/* dan /lessons/*/forum
 // - Modul aktif di materi & praktik (/modules/*, /lessons/*) kecuali halaman forum
 const isLinkActive = (link: { name: string; href: string }) => {
     const url = page.url;

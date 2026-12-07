@@ -32,6 +32,8 @@ export default {
                 border: {
                     subtle: 'rgb(var(--border-subtle) / <alpha-value>)',
                     DEFAULT: 'rgb(var(--border) / <alpha-value>)',
+                    // Batas field formulir: wajib >= 3:1 terhadap latar (WCAG 1.4.11).
+                    input: 'rgb(var(--border-input) / <alpha-value>)',
                     focus: 'rgb(var(--border-focus) / <alpha-value>)',
                 },
                 // Brand and semantic colors (Pencil Duolingo palette)

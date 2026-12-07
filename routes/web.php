@@ -17,7 +17,6 @@ use App\Http\Controllers\Admin\AdminHintController;
 use App\Http\Controllers\Admin\AdminLessonController;
 use App\Http\Controllers\Admin\AdminModuleController;
 use App\Http\Controllers\Admin\AdminUserController;
-use App\Models\Lesson;
 use App\Models\Module;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -73,13 +72,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/terminal/sessions/{session}', [\App\Http\Controllers\TerminalSessionController::class, 'destroy'])->name('terminal.sessions.destroy');
 
     // FR-FORUM-01 Forum per Pelajaran
-    Route::get('/forum', function () {
-        $firstLesson = Lesson::query()->orderBy('order')->first();
-        if ($firstLesson) {
-            return redirect()->route('forum.index', $firstLesson);
-        }
-        return redirect()->route('modules.index');
-    })->name('forum');
+    Route::get('/forum', [ForumController::class, 'picker'])->name('forum');
     Route::get('/lessons/{lesson}/forum', [ForumController::class, 'index'])->name('forum.index');
     Route::post('/lessons/{lesson}/forum', [ForumController::class, 'storeQuestion'])->name('forum.store');
 

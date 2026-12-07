@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, useForm, usePage, router } from '@inertiajs/vue3';
+import { ref } from 'vue';
 import UserLayout from '@/Layouts/UserLayout.vue';
 import AppCard from '@/Components/AppCard.vue';
 import AppButton from '@/Components/AppButton.vue';
@@ -30,12 +31,19 @@ const answerForm = useForm({
     body: '',
 });
 
+const answerInput = ref<HTMLTextAreaElement | null>(null);
+const answerSent = ref(false);
+
 const submitAnswer = () => {
+    answerSent.value = false;
     answerForm.post(route('forum.answers.store', props.question.id), {
         preserveScroll: true,
         onSuccess: () => {
             answerForm.reset();
+            // Halaman tidak di-scroll ulang; beri konfirmasi di dekat form.
+            answerSent.value = true;
         },
+        onError: () => answerInput.value?.focus(),
     });
 };
 
@@ -79,9 +87,10 @@ const markBestAnswer = (answer: Answer) => {
             <!-- Flash Notification -->
             <div
                 v-if="page.props.flash?.success"
+                role="status"
                 class="p-4 rounded-xl bg-brand-primary/10 border border-brand-primary/30 text-brand-primary-light text-sm font-medium flex items-center gap-2"
             >
-                <svg class="w-5 h-5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <svg class="w-5 h-5 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                     <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
                 </svg>
                 <span>{{ page.props.flash.success }}</span>
@@ -106,7 +115,7 @@ const markBestAnswer = (answer: Answer) => {
                                     <span class="text-xs font-mono text-text-muted">@{{ question.user.username }}</span>
                                     <span
                                         v-if="question.is_owner"
-                                        class="px-2 py-0.5 rounded text-[10px] font-mono bg-brand-primary/10 text-brand-primary-light border border-brand-primary/30"
+                                        class="px-2 py-0.5 rounded text-xs font-mono bg-brand-primary/10 text-brand-primary-light border border-brand-primary/30"
                                     >
                                         Anda (Penanya)
                                     </span>
@@ -146,16 +155,13 @@ const markBestAnswer = (answer: Answer) => {
                     </h1>
 
                     <!-- Isi Pertanyaan (di-escape via {{ }}, pre-wrap untuk format baris) -->
-                    <div class="text-sm sm:text-base text-text-primary leading-relaxed whitespace-pre-wrap font-sans bg-surface-base/50 p-4 rounded-xl border border-border/60">
+                    <div class="text-sm sm:text-base text-text-primary leading-relaxed whitespace-pre-wrap break-words max-w-prose font-sans bg-surface-base/50 p-4 rounded-xl border border-border/60">
                         {{ question.body }}
                     </div>
 
                     <!-- Footer Kartu Pertanyaan -->
                     <div class="flex items-center justify-between pt-2 text-xs text-text-muted">
-                        <span class="flex items-center gap-1">
-                            <span class="font-mono text-brand-primary-light">Pelajaran:</span>
-                            <span>{{ lesson.title }}</span>
-                        </span>
+                        <span>{{ lesson.module.title }} · {{ lesson.title }}</span>
                         <Link
                             :href="route('forum.index', lesson.slug)"
                             class="text-brand-primary-light hover:underline flex items-center gap-1"
@@ -169,15 +175,13 @@ const markBestAnswer = (answer: Answer) => {
             <!-- Seksi Jawaban -->
             <div class="space-y-4">
                 <!-- Header Daftar Jawaban -->
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <h2 class="font-display text-lg sm:text-xl font-bold text-ink">
-                            {{ answers.length }} Jawaban
-                        </h2>
-                        <span class="text-xs text-text-muted">
-                            (Jawaban terbaik di teratas, diurutkan menurut upvote terbanyak)
-                        </span>
-                    </div>
+                <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                    <h2 class="font-display text-lg sm:text-xl font-bold text-ink">
+                        {{ answers.length }} Jawaban
+                    </h2>
+                    <span class="text-xs text-text-muted">
+                        Jawaban terbaik di atas, lalu upvote terbanyak
+                    </span>
                 </div>
 
                 <!-- List Jawaban (FR-FORUM-05: Best answer teratas, lalu upvotes terbanyak) -->
@@ -217,15 +221,15 @@ const markBestAnswer = (answer: Answer) => {
                                 <div>
                                     <div class="flex items-center gap-1.5">
                                         <span class="font-bold text-ink text-xs sm:text-sm">{{ ans.user.name }}</span>
-                                        <span class="text-[11px] font-mono text-text-muted">@{{ ans.user.username }}</span>
+                                        <span class="text-xs font-mono text-text-muted">@{{ ans.user.username }}</span>
                                         <span
                                             v-if="ans.is_own_answer"
-                                            class="px-1.5 py-0.2 rounded text-[10px] font-mono bg-surface-elevated text-text-muted border border-border"
+                                            class="px-1.5 py-0.5 rounded text-xs font-mono bg-surface-elevated text-text-muted border border-border"
                                         >
                                             Jawaban Anda
                                         </span>
                                     </div>
-                                    <div class="text-[11px] text-text-muted">
+                                    <div class="text-xs text-text-muted">
                                         {{ ans.created_at_human || ans.created_at }}
                                     </div>
                                 </div>
@@ -247,7 +251,7 @@ const markBestAnswer = (answer: Answer) => {
                         </div>
 
                         <!-- Isi Jawaban (SEC-GEN-01: di-escape dengan {{ }}) -->
-                        <div class="text-sm text-text-primary leading-relaxed whitespace-pre-wrap font-sans my-3">
+                        <div class="text-sm text-text-primary leading-relaxed whitespace-pre-wrap break-words max-w-prose font-sans my-3">
                             {{ ans.body }}
                         </div>
 
@@ -265,25 +269,21 @@ const markBestAnswer = (answer: Answer) => {
                                             ? 'bg-brand-primary text-on-color shadow-sm'
                                             : ans.is_own_answer
                                                 ? 'bg-surface-elevated text-text-dim cursor-not-allowed border border-border'
-                                                : 'bg-surface-elevated hover:bg-brand-primary/10 hover:text-brand-primary-light text-text-muted border border-border active:scale-95',
+                                                : 'bg-surface-elevated hover:bg-brand-primary/10 hover:text-brand-primary-light text-text-muted border border-border active:scale-[0.96]',
                                     ]"
                                 >
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5" />
                                     </svg>
                                     <span>{{ ans.has_voted ? 'Di-upvote' : 'Upvote' }}</span>
-                                    <span class="ml-1 tabular-nums text-[11px] font-bold">
+                                    <span class="ml-1 tabular-nums text-xs font-bold">
                                         {{ ans.votes_count }}
                                     </span>
                                 </button>
-                                <span v-if="ans.is_own_answer" class="text-[11px] text-text-muted italic">
+                                <span v-if="ans.is_own_answer" class="text-xs text-text-muted italic">
                                     (Jawaban milik Anda)
                                 </span>
                             </div>
-
-                            <span class="text-xs text-text-muted font-mono">
-                                #{{ ans.id }}
-                            </span>
                         </div>
                     </AppCard>
                 </div>
@@ -309,26 +309,31 @@ const markBestAnswer = (answer: Answer) => {
                             <label for="answer-body" class="sr-only">Jawaban Anda</label>
                             <textarea
                                 id="answer-body"
+                                ref="answerInput"
                                 v-model="answerForm.body"
                                 rows="4"
-                                placeholder="Tuliskan solusi, penjelasan langkah demi langkah, atau perintah alternatif yang dapat membantu penanya..."
-                                class="w-full px-4 py-3 rounded-xl bg-surface-card border-2 border-border text-text-primary text-sm placeholder:text-text-dim focus:outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/30 transition-all font-sans leading-relaxed"
-                                required
+                                aria-required="true"
+                                :aria-invalid="answerForm.errors.body ? 'true' : undefined"
+                                :aria-describedby="answerForm.errors.body ? 'answer-body-help answer-body-error' : 'answer-body-help'"
+                                placeholder="Contoh: Jalankan ls -la di folder itu; kalau muncul Permission denied, cek kepemilikan dengan ls -l."
+                                class="w-full px-4 py-3 rounded-xl bg-surface-card border-2 text-text-primary text-sm placeholder:text-text-dim focus:outline-none focus:ring-2 focus:ring-brand-primary/30 transition-all font-sans leading-relaxed"
+                                :class="answerForm.errors.body ? 'border-brand-danger' : 'border-border-input focus:border-brand-primary'"
                             ></textarea>
-                            <p v-if="answerForm.errors.body" class="mt-1 text-xs text-brand-danger dark:text-brand-danger-light">
+                            <p id="answer-body-help" class="mt-1 text-xs text-text-muted">Minimal 5 karakter. Hargai sesama pembelajar dan berikan penjelasan yang ramah pemula.</p>
+                            <p v-if="answerForm.errors.body" id="answer-body-error" class="mt-1 text-xs text-brand-danger dark:text-brand-danger-light">
                                 {{ answerForm.errors.body }}
                             </p>
                         </div>
 
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs text-text-muted">
-                                Hargai sesama pembelajar dan berikan penjelasan yang ramah pemula.
-                            </span>
+                        <div class="flex flex-wrap items-center justify-end gap-3">
+                            <p role="status" class="mr-auto text-xs font-medium text-brand-primary-light">
+                                <span v-if="answerSent">Jawaban terkirim.</span>
+                            </p>
                             <AppButton
                                 type="submit"
                                 variant="primary"
                                 size="md"
-                                :disabled="answerForm.processing || answerForm.body.trim().length === 0"
+                                :disabled="answerForm.processing"
                             >
                                 {{ answerForm.processing ? 'Mengirim...' : 'Kirim Jawaban' }}
                             </AppButton>
@@ -342,7 +347,7 @@ const markBestAnswer = (answer: Answer) => {
                 <aside class="lg:col-span-1 lg:sticky lg:top-20">
                     <AppCard class="p-5 sm:p-6 bg-brand-primary/10 border-brand-primary/30 space-y-4">
                         <div class="space-y-1">
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-brand-primary-light">Pelajaran</span>
+                            <span class="text-xs font-bold uppercase tracking-wider text-brand-primary-light">Pelajaran</span>
                             <h3 class="font-display text-lg font-bold text-ink leading-snug">{{ lesson.title }}</h3>
                             <p class="text-xs text-text-muted">{{ lesson.module.title }}</p>
                         </div>
@@ -350,11 +355,9 @@ const markBestAnswer = (answer: Answer) => {
                             <p class="text-xs text-text-secondary leading-relaxed">
                                 Punya pertanyaan lain seputar pelajaran ini? Sampaikan di forum pelajaran.
                             </p>
-                            <Link :href="route('forum.index', lesson.slug)" class="block">
-                                <AppButton variant="primary" size="sm" class="w-full justify-center">
-                                    Kirim Pertanyaan
-                                </AppButton>
-                            </Link>
+                            <AppButton :href="route('forum.index', lesson.slug)" variant="primary" size="sm" class="w-full">
+                                Lihat Forum Pelajaran
+                            </AppButton>
                         </div>
                     </AppCard>
                 </aside>
