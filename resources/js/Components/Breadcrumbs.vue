@@ -12,7 +12,7 @@ defineProps<{ items: BreadcrumbItem[] }>();
 <template>
     <nav
         aria-label="Breadcrumb"
-        class="flex flex-wrap items-center gap-x-1 gap-y-0.5 rounded-lg border border-border bg-surface-card px-2.5 py-1 text-xs sm:text-sm font-medium"
+        class="flex w-fit max-w-full flex-wrap items-center gap-x-1 gap-y-0.5 rounded-lg border border-border bg-surface-card px-2.5 py-1 text-xs sm:text-sm font-medium"
     >
         <template v-for="(item, index) in items" :key="`${index}-${item.label}`">
             <span v-if="index > 0" class="font-mono text-text-dim select-none" aria-hidden="true">/</span>
