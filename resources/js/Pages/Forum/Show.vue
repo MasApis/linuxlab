@@ -161,10 +161,7 @@ const markBestAnswer = (answer: Answer) => {
 
                     <!-- Footer Kartu Pertanyaan -->
                     <div class="flex items-center justify-between pt-2 text-xs text-text-muted">
-                        <span class="flex items-center gap-1">
-                            <span class="font-mono text-brand-primary-light">Pelajaran:</span>
-                            <span>{{ lesson.title }}</span>
-                        </span>
+                        <span>{{ lesson.module.title }} · {{ lesson.title }}</span>
                         <Link
                             :href="route('forum.index', lesson.slug)"
                             class="text-brand-primary-light hover:underline flex items-center gap-1"
@@ -178,15 +175,13 @@ const markBestAnswer = (answer: Answer) => {
             <!-- Seksi Jawaban -->
             <div class="space-y-4">
                 <!-- Header Daftar Jawaban -->
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                        <h2 class="font-display text-lg sm:text-xl font-bold text-ink">
-                            {{ answers.length }} Jawaban
-                        </h2>
-                        <span class="text-xs text-text-muted">
-                            (Jawaban terbaik di teratas, diurutkan menurut upvote terbanyak)
-                        </span>
-                    </div>
+                <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                    <h2 class="font-display text-lg sm:text-xl font-bold text-ink">
+                        {{ answers.length }} Jawaban
+                    </h2>
+                    <span class="text-xs text-text-muted">
+                        Jawaban terbaik di atas, lalu upvote terbanyak
+                    </span>
                 </div>
 
                 <!-- List Jawaban (FR-FORUM-05: Best answer teratas, lalu upvotes terbanyak) -->
@@ -360,11 +355,9 @@ const markBestAnswer = (answer: Answer) => {
                             <p class="text-xs text-text-secondary leading-relaxed">
                                 Punya pertanyaan lain seputar pelajaran ini? Sampaikan di forum pelajaran.
                             </p>
-                            <Link :href="route('forum.index', lesson.slug)" class="block">
-                                <AppButton variant="primary" size="sm" class="w-full justify-center">
-                                    Lihat Forum Pelajaran
-                                </AppButton>
-                            </Link>
+                            <AppButton :href="route('forum.index', lesson.slug)" variant="primary" size="sm" class="w-full">
+                                Lihat Forum Pelajaran
+                            </AppButton>
                         </div>
                     </AppCard>
                 </aside>

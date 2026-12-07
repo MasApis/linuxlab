@@ -128,17 +128,16 @@ const resetFilters = () => {
             />
 
             <!-- Forum Header Card -->
-            <AppCard class="p-6 sm:p-8 bg-surface-card border-border">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div class="space-y-2">
-                        <div class="flex items-center gap-2">
-                            <span class="text-xs font-mono font-bold px-2.5 py-0.5 rounded bg-brand-primary/10 text-brand-primary-light border border-brand-primary/30">
-                                PELAJARAN {{ lesson.order }}
-                            </span>
-                            <span class="text-xs font-mono px-2 py-0.5 rounded bg-surface-elevated text-text-muted border border-border">
-                                {{ lesson.module.title }}
-                            </span>
-                        </div>
+            <div class="space-y-3">
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+                    <Link :href="route('modules.show', lesson.module.slug)" class="font-mono text-text-muted hover:text-brand-primary-light">
+                        Modul {{ lesson.module.order }}: {{ lesson.module.title }}
+                    </Link>
+                    <span class="text-text-dim">·</span>
+                    <span class="font-mono text-text-muted">Pelajaran {{ lesson.order }}</span>
+                </div>
+                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+                    <div class="space-y-2 min-w-0">
                         <h1 class="font-display text-2xl sm:text-3xl font-bold text-ink tracking-tight">
                             Forum Diskusi: {{ lesson.title }}
                         </h1>
@@ -148,20 +147,17 @@ const resetFilters = () => {
                     </div>
 
                     <!-- Action Buttons -->
-                    <div class="flex flex-wrap items-center gap-3">
-                        <Link :href="route('lessons.practice', lesson.slug)" class="w-full sm:w-auto">
-                            <AppButton variant="secondary" size="md" class="w-full sm:w-auto">
-                                <svg class="w-4 h-4 mr-2 text-brand-primary dark:text-brand-primary-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                </svg>
-                                Buka Praktik Terminal
-                            </AppButton>
-                        </Link>
+                    <div class="flex flex-wrap items-center gap-3 shrink-0">
+                        <AppButton :href="route('lessons.practice', lesson.slug)" variant="secondary" size="md">
+                            <svg class="w-4 h-4 mr-2 text-brand-primary dark:text-brand-primary-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            Buka Praktik Terminal
+                        </AppButton>
                         <AppButton
                             v-if="!isAsking"
                             variant="primary"
                             size="md"
-                            class="w-full sm:w-auto"
                             @click="isAsking = true"
                         >
                             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -171,19 +167,19 @@ const resetFilters = () => {
                         </AppButton>
                     </div>
                 </div>
+            </div>
 
-                <!-- Flash Message Notification -->
-                <div
-                    v-if="page.props.flash?.success"
-                    role="status"
-                    class="mt-4 p-4 rounded-xl bg-brand-primary/10 border border-brand-primary/30 text-brand-primary-light text-sm font-medium flex items-center gap-2"
-                >
-                    <svg class="w-5 h-5 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-                    </svg>
-                    <span>{{ page.props.flash.success }}</span>
-                </div>
-            </AppCard>
+            <!-- Flash Message Notification -->
+            <div
+                v-if="page.props.flash?.success"
+                role="status"
+                class="p-4 rounded-xl bg-brand-primary/10 border border-brand-primary/30 text-brand-primary-light text-sm font-medium flex items-center gap-2"
+            >
+                <svg class="w-5 h-5 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                </svg>
+                <span>{{ page.props.flash.success }}</span>
+            </div>
 
             <!-- Form Buat Pertanyaan Baru (FR-FORUM-01) -->
             <transition

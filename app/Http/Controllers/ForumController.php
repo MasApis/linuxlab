@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Answer;
 use App\Models\AnswerVote;
 use App\Models\Lesson;
+use App\Models\LessonProgress;
+use App\Models\Module;
 use App\Models\Question;
 use App\Services\BadgeService;
 use Illuminate\Http\RedirectResponse;
@@ -19,6 +21,46 @@ class ForumController extends Controller
     public function __construct(
         protected BadgeService $badgeService
     ) {}
+
+    /**
+     * Pemilih forum pelajaran: pengguna memilih modul & pelajaran sendiri (nav "Forum", GET /forum).
+     * Forum tetap terikat pelajaran (FR-FORUM-01), jadi /forum hanya menampilkan pilihan, bukan me-redirect paksa.
+     */
+    public function picker(Request $request): Response
+    {
+        $user = $request->user();
+
+        $modules = Module::query()
+            ->where('is_published', true)
+            ->orderBy('order')
+            ->with(['lessons' => fn ($query) => $query->orderBy('order')->withCount('questions')])
+            ->get()
+            ->map(fn (Module $module) => [
+                'id' => $module->id,
+                'title' => $module->title,
+                'slug' => $module->slug,
+                'order' => $module->order,
+                'lessons' => $module->lessons->map(fn (Lesson $lesson) => [
+                    'id' => $lesson->id,
+                    'title' => $lesson->title,
+                    'slug' => $lesson->slug,
+                    'order' => $lesson->order,
+                    'questions_count' => (int) $lesson->questions_count,
+                ]),
+            ]);
+
+        // Status belajar tiap pelajaran, supaya pengguna memilih forum yang relevan dengan progresnya.
+        $lessonIds = $modules->flatMap(fn ($module) => $module['lessons']->pluck('id'));
+
+        $lessonProgress = $user
+            ? LessonProgress::where('user_id', $user->id)->whereIn('lesson_id', $lessonIds)->pluck('status', 'lesson_id')
+            : collect();
+
+        return Inertia::render('Forum/Picker', [
+            'modules' => $modules,
+            'lessonProgress' => $lessonProgress,
+        ]);
+    }
 
     /**
      * Menampilkan daftar pertanyaan forum untuk suatu pelajaran (FR-FORUM-01 & FR-FORUM-05).
