@@ -85,7 +85,7 @@ Saat membaca proyek perangkat lunak, pertanyaan terpenting seorang developer pem
 
 ## 2. Peta & Letak Kode Backend (`app/`)
 
-Semua logika server ditulis menggunakan bahasa PHP modern dengan kerangka kerja Laravel 11.
+Semua logika server ditulis menggunakan PHP 8.3+ dengan kerangka kerja Laravel 13.
 
 ```
 app/
@@ -195,9 +195,11 @@ Berikut rincian dari kelima berkas *Service* yang menjadi jantung kecerdasan Lin
 
 Frontend dibangun menggunakan **Vue 3 (Composition API)** dengan bahasa **TypeScript** dan penataan gaya menggunakan **Tailwind CSS**.
 
+Warna antarmuka memakai token tema di `resources/css/app.css`: satu set nilai untuk mode terang dan satu set untuk mode gelap. `ThemeToggle.vue` menambahkan kelas `dark` pada elemen `<html>` dan menyimpan pilihan di `localStorage`; bila belum ada pilihan, tema mengikuti `prefers-color-scheme` perangkat. Karena semua halaman memakai token yang sama, tidak ada warna yang ditulis ulang per komponen.
+
 ```
 resources/js/
-├── app.ts                  # Entry point aplikasi: inisialisasi Inertia, Vue, dan konfigurasi tema
+├── app.ts                  # Entry point aplikasi: inisialisasi Inertia, Vue, dan pemuatan tema
 ├── types/                  # Definisi antarmuka TypeScript (User, Module, Lesson, Exercise, Badge)
 ├── Layouts/                # Kerangka Pembungkus Halaman
 │   ├── PublicLayout.vue    # Layout publik (Navbar ringkas + Footer) untuk Home, Leaderboard, Verify
@@ -211,6 +213,8 @@ resources/js/
 │   ├── AppButton.vue       # Tombol seragam (Primary, Secondary, Danger)
 │   ├── AppCard.vue         # Kartu kontainer bergaya modern
 │   ├── FormInput.vue       # Kotak input formulir lengkap dengan pesan error
+│   ├── ThemeToggle.vue     # Tombol ganti mode terang/gelap (pilihan disimpan di browser)
+│   ├── Breadcrumbs.vue     # Navigasi path (modul › pelajaran › praktik)
 │   └── Modal.vue           # Jendela dialog pop-up
 └── Pages/                  # Halaman Penuh yang Dikirim oleh Controller
     ├── Welcome.vue         # Halaman muka publik (Hero section & pengenalan modul)
@@ -232,6 +236,10 @@ resources/js/
     ├── Forum/
     │   ├── Index.vue       # Daftar pertanyaan forum per bab pelajaran
     │   └── Show.vue        # Halaman detail diskusi, penulisan jawaban, & voting
+    ├── Auth/               # Login, registrasi, lupa/reset kata sandi, verifikasi email
+    ├── Profile/
+    │   └── Edit.vue        # Edit nama dan kata sandi sendiri
+    ├── Error.vue           # Halaman galat (403, 404, 500) dengan tampilan ramah
     └── Admin/              # Halaman-halaman panel administrator
         ├── Dashboard.vue   # Ringkasan analitik data riil
         ├── Modules/        # Manajemen modul
@@ -367,13 +375,13 @@ Sebagai platform yang mengeksekusi perintah shell Linux dari pengguna internet, 
 
 | Vektor Serangan Potensial | Cara LinuxLab Mencegahnya | Bukti Kode Implementasi |
 |---|---|---|
-| **Akses Ilegal ke Docker Host** | Docker daemon tidak pernah dibuka ke jaringan publik. Akses hanya melalui PHP internal. Gateway verifikasi memblokir IP selain `127.0.0.1`. | [`TerminalSessionController.php#L112`](file:///home/masapis/linuxlab/app/Http/Controllers/TerminalSessionController.php#L112) |
-| **Pencurian Sesi Antar Murid** | Setiap endpoint terminal dan penilaian memverifikasi bahwa ID pemilik sesi sama dengan ID pengguna yang sedang login (`abort_unless($session->user_id === Auth::id(), 403)`). | [`TerminalSessionController.php#L64`](file:///home/masapis/linuxlab/app/Http/Controllers/TerminalSessionController.php#L64), [`ExerciseController.php#L29`](file:///home/masapis/linuxlab/app/Http/Controllers/ExerciseController.php#L29) |
-| **Serangan Denial of Service (DoS)** | Pembatasan sumber daya keras pada kontainer: RAM maksimal 256MB, CPU maksimal 0.5 core, dan proses maksimal 64 buah (mencegah *fork bomb*). | [`TerminalService.php#L67-L70`](file:///home/masapis/linuxlab/app/Services/TerminalService.php#L67-L70) |
-| **Penyalahgunaan Jaringan (Spam/Botnet)** | Kontainer dijalankan dengan opsi `--network none`. Kontainer sama sekali tidak memiliki kartu jaringan dan tidak bisa mengakses internet luar. | [`TerminalService.php#L70`](file:///home/masapis/linuxlab/app/Services/TerminalService.php#L70) |
-| **Eskalasi Hak Akses (Privilege Escalation)** | Kontainer dijalankan di bawah identitas user non-root bernama `student`. | [`TerminalService.php#L71`](file:///home/masapis/linuxlab/app/Services/TerminalService.php#L71) |
-| **Penumpukan Kontainer Menghabiskan Hard Disk** | Setiap sesi memiliki masa kedaluwarsa 30 menit. Kontainer dihapus paksa dan seluruh modifikasi filesystem dibuang begitu sesi berakhir. | [`TerminalService.php#L111`](file:///home/masapis/linuxlab/app/Services/TerminalService.php#L111) |
-| **Command Injection di Server Host** | Perintah murid dieksekusi **hanya di dalam container**, tidak pernah digabungkan (*string concatenation*) ke shell server host. | [`TerminalService.php#L155`](file:///home/masapis/linuxlab/app/Services/TerminalService.php#L155) |
+| **Akses Ilegal ke Docker Host** | Docker daemon tidak pernah dibuka ke jaringan publik. Akses hanya melalui PHP internal. Gateway verifikasi memblokir IP selain `127.0.0.1`. | [`TerminalSessionController.php#L123`](file:///home/masapis/linuxlab/app/Http/Controllers/TerminalSessionController.php#L123) |
+| **Pencurian Sesi Antar Murid** | Setiap endpoint terminal dan penilaian memverifikasi bahwa ID pemilik sesi sama dengan ID pengguna yang sedang login (`abort_unless($session->user_id === Auth::id(), 403)`). | [`TerminalSessionController.php#L74`](file:///home/masapis/linuxlab/app/Http/Controllers/TerminalSessionController.php#L74), [`ValidationService.php#L67`](file:///home/masapis/linuxlab/app/Services/ValidationService.php#L67) |
+| **Serangan Denial of Service (DoS)** | Pembatasan sumber daya keras pada kontainer: RAM maksimal 256MB, CPU maksimal 0.5 core, dan proses maksimal 64 buah (mencegah *fork bomb*). | [`TerminalService.php#L76-L79`](file:///home/masapis/linuxlab/app/Services/TerminalService.php#L76-L79) |
+| **Penyalahgunaan Jaringan (Spam/Botnet)** | Kontainer dijalankan dengan opsi `--network none`. Kontainer sama sekali tidak memiliki kartu jaringan dan tidak bisa mengakses internet luar. | [`TerminalService.php#L78`](file:///home/masapis/linuxlab/app/Services/TerminalService.php#L78) |
+| **Eskalasi Hak Akses (Privilege Escalation)** | Kontainer dijalankan di bawah identitas user non-root bernama `student`. | [`TerminalService.php#L81`](file:///home/masapis/linuxlab/app/Services/TerminalService.php#L81) |
+| **Penumpukan Kontainer Menghabiskan Hard Disk** | Setiap sesi memiliki masa kedaluwarsa 30 menit. Kontainer dihapus paksa dan seluruh modifikasi filesystem dibuang begitu sesi berakhir. | [`TerminalService.php#L116`](file:///home/masapis/linuxlab/app/Services/TerminalService.php#L116) |
+| **Command Injection di Server Host** | Perintah murid dieksekusi **hanya di dalam container**, tidak pernah digabungkan (*string concatenation*) ke shell server host. | [`TerminalService.php#L158`](file:///home/masapis/linuxlab/app/Services/TerminalService.php#L158) |
 | **Serangan Web Standar (XSS, CSRF, SQLi)** | Perlindungan bawaan Laravel: Middleware CSRF token, binding parameter Eloquent ORM (tanpa SQL mentah), dan auto-escaping karakter di template Vue. | Middleware `VerifyCsrfToken` & Inertia Vue template |
 
 ---

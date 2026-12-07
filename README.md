@@ -36,23 +36,23 @@ Klik ikon **bulan** untuk beralih ke mode gelap atau ikon **matahari** untuk kem
 
 ## 🛠️ Tech Stack
 
-- **Backend**: Laravel 11 (PHP 8.2+), Eloquent ORM, Sesi Laravel
+- **Backend**: Laravel 13 (PHP 8.3+), Eloquent ORM, Sesi Laravel
 - **Frontend**: Vue 3 (Composition API), TypeScript, Inertia.js, Tailwind CSS
 - **Terminal Emulator**: xterm.js + fit-addon
 - **Terminal Transport**: WebSocket Gateway (Node.js daemon di port 3001)
 - **Containerization**: Docker (Linux Container)
 - **Database**: MySQL (15 tabel terstruktur)
 - **PDF Generation**: dompdf (Sertifikat kelulusan)
-- **Testing**: Pest PHP (94 feature & unit tests)
+- **Testing**: Pest PHP (101 feature & unit tests)
 
 ---
 
 ## ⚡ Panduan Instalasi Cepat (NFR-05)
 
 ### Prasyarat
-- PHP 8.2+ dengan ekstensi `pdo_mysql`, `mbstring`, `gd`, `curl`
+- PHP 8.3+ dengan ekstensi `pdo_mysql`, `mbstring`, `gd`, `curl`
 - Composer
-- Node.js 18+ & npm
+- Node.js 20.19+ (atau 22.12+) & npm
 - MySQL 8.0+
 - Docker daemon berjalan
 

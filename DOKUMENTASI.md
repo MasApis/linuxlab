@@ -81,7 +81,7 @@ LinuxLab dibangun dengan kombinasi teknologi modern kelas industri:
 
 | Komponen | Teknologi | Peran & Mengapa Dipilih? |
 |---|---|---|
-| **Otak Aplikasi (Backend)** | **PHP 8.2+ & Laravel 11** | Laravel adalah kerangka kerja web paling populer di dunia PHP. Berperan mengatur logika pendaftaran, keamanan, database, kalkulasi nilai, dan berkomunikasi dengan container terminal. |
+| **Otak Aplikasi (Backend)** | **PHP 8.3+ & Laravel 13** | Laravel adalah kerangka kerja web paling populer di dunia PHP. Berperan mengatur logika pendaftaran, keamanan, database, kalkulasi nilai, dan berkomunikasi dengan container terminal. |
 | **Wajah Aplikasi (Frontend)** | **Vue 3 + TypeScript** | Memberikan tampilan web interaktif, cepat, dan modern. TypeScript digunakan agar kode tidak mudah error karena tipe data diperiksa ketat sejak masa penulisan kode. |
 | **Jembatan Antarmuka** | **Inertia.js** | Menghubungkan Laravel (backend) dan Vue (frontend) secara mulus. Kita mendapatkan kecepatan aplikasi satu halaman (Single Page Application) tanpa repot membuat REST API terpisah. |
 | **Tampilan Terminal** | **xterm.js** | Komponen emulator terminal yang sama persis dengan yang digunakan di aplikasi terkenal seperti *Visual Studio Code*. Membuat browser web terasa seperti terminal Linux asli. |
@@ -89,6 +89,9 @@ LinuxLab dibangun dengan kombinasi teknologi modern kelas industri:
 | **Jembatan Real-Time** | **WebSocket Gateway (Node.js)** | Mengalirkan ketikan huruf murid ke dalam kontainer dan mengembalikan teks output ke browser secara instan dalam hitungan milidetik. |
 | **Basis Data** | **MySQL** | Menyimpan seluruh data akun, materi pelajaran, progres, riwayat latihan, forum, hingga sertifikat secara terstruktur dan aman. |
 | **Pencetak Sertifikat** | **dompdf** | Mengubah template HTML yang rapi menjadi berkas dokumen PDF resmi yang dapat diunduh dan dicetak oleh pengguna. |
+
+### Mode Gelap & Terang
+Antarmuka punya dua tema: terang dan gelap. Tombol di navbar (`ThemeToggle.vue`) menyimpan pilihan murid di browser, dan bila belum pernah memilih, aplikasi mengikuti tema perangkat. Warnanya diatur lewat token tema di CSS utama, jadi seluruh halaman ikut berubah tanpa pengaturan per halaman. Terminal praktik sengaja selalu gelap agar warna teks perintah tetap mudah dibaca.
 
 ---
 
@@ -182,7 +185,7 @@ linuxlab/
 │   └── seeders/                    # Data awal (isi buku kurikulum, latihan awal, dan lencana)
 ├── resources/
 │   ├── js/
-│   │   ├── Components/             # Komponen visual (Terminal, ProgressBar, BadgeCard, Modal)
+│   │   ├── Components/             # Komponen visual (Terminal, ProgressBar, BadgeCard, ThemeToggle, Breadcrumbs, Modal)
 │   │   ├── Layouts/                # Kerangka tata letak (PublicLayout, UserLayout, AdminLayout)
 │   │   └── Pages/                  # Halaman web lengkap (Dashboard, Practice, Forum, Leaderboard)
 │   └── views/
@@ -243,9 +246,9 @@ Jika Anda ingin menjalankan aplikasi LinuxLab di laptop atau server Anda sendiri
 
 ### Kebutuhan Perangkat (Prerequisites)
 - Sistem Operasi: Linux (disarankan Ubuntu/Debian) atau macOS.
-- **PHP 8.2** atau lebih baru (beserta ekstensi `pdo_mysql`, `mbstring`, `gd`).
+- **PHP 8.3** atau lebih baru (beserta ekstensi `pdo_mysql`, `mbstring`, `gd`).
 - **Composer** (manajer paket PHP).
-- **Node.js 18+** & **npm**.
+- **Node.js 20.19+** (atau 22.12+) & **npm**.
 - **MySQL 8.0+** atau MariaDB.
 - **Docker** terpasang dan service-nya aktif.
 
@@ -289,7 +292,7 @@ TERMINAL_IMAGE=linuxlab-terminal:latest
 TERMINAL_CPU_LIMIT=0.5
 TERMINAL_MEMORY_LIMIT=256m
 TERMINAL_SESSION_TTL=30
-TERMINAL_MAX_SESSIONS=10
+TERMINAL_MAX_SESSIONS=5
 TERMINAL_WS_PORT=3001
 TERMINAL_GATEWAY_SECRET=rahasia_acak_anda  # wajib diisi acak (openssl rand -hex 32); auth gateway
 ```
@@ -347,7 +350,7 @@ Untuk memastikan seluruh fitur dan keamanan berfungsi dengan sempurna:
 ```bash
 php artisan test
 ```
-*Hasil yang diharapkan: 100 tests passed, 575 assertions sukses tanpa error.*
+*Hasil yang diharapkan: 101 tests passed, 599 assertions sukses tanpa error.*
 
 ---
 

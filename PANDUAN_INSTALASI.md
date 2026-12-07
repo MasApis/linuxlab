@@ -10,9 +10,9 @@ Pastikan berikut sudah terpasang dan berjalan:
 
 | Perangkat Lunak | Versi Minimum | Catatan |
 |---|---|---|
-| PHP | 8.2+ | Ekstensi: `pdo_mysql`, `mbstring`, `gd`, `curl` |
+| PHP | 8.3+ | Ekstensi: `pdo_mysql`, `mbstring`, `gd`, `curl` |
 | Composer | 2.x | |
-| Node.js | 18+ | Termasuk `npm` |
+| Node.js | 20.19+ (atau 22.12+) | Termasuk `npm` |
 | MySQL | 8.0+ | Server berjalan, bisa buat database |
 | Docker | 24+ | Daemon aktif, user bisa `docker` tanpa `sudo` |
 
