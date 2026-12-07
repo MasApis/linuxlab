@@ -161,6 +161,16 @@ git clone <URL_REPOSITORI_GIT_ANDA> linuxlab
 cd /var/www/linuxlab
 ```
 
+> **Penting — siapa pemilik folder proyek?**
+> Langkah ini dijalankan sebagai `root`/administrator. Nanti pada Langkah 3.E seluruh folder diubah kepemilikannya menjadi `www-data` agar Laravel bisa menulis cache, log, dan sesi.
+>
+> **Setelah Langkah 3.E, semua perintah `git`, `npm`, dan `php artisan` harus dijalankan sebagai `www-data`**, misalnya:
+> ```bash
+> sudo -u www-data git pull origin main
+> sudo -u www-data env HOME=/var/www npm run build
+> ```
+> Kalau dijalankan sebagai `root` atau user lain, muncul error `fatal: detected dubious ownership in repository` atau `insufficient permission`. Menambahkan `git config --global --add safe.directory` **tidak menyelesaikan** masalah ini: perintah itu hanya mematikan peringatan, bukan memberi izin tulis.
+
 ### B. Pasang Dependensi Backend & Frontend
 ```bash
 # Pasang paket PHP (mode produksi: lebih cepat & tanpa paket dev)
@@ -241,33 +251,57 @@ chown -R www-data:www-data /var/www/linuxlab
 chmod -R 775 /var/www/linuxlab/storage /var/www/linuxlab/bootstrap/cache
 ```
 
+Mulai titik ini, folder proyek dimiliki `www-data`. Semua perintah `git`, `npm`, dan `php artisan` berikutnya (termasuk saat memperbarui aplikasi di Langkah 11) harus dijalankan sebagai `www-data`, bukan `root` dan bukan user SSH Anda:
+
+```bash
+sudo -u www-data git status
+sudo -u www-data php artisan optimize
+```
+
 ---
 
 ## 6. Langkah 4: Menjalankan WebSocket Gateway dengan PM2
 
-WebSocket Terminal Gateway adalah jembatan yang menghubungkan ketikan browser murid ke dalam Docker. Kita jalankan menggunakan PM2 agar hidup terus-menerus:
+WebSocket Terminal Gateway adalah jembatan yang menghubungkan ketikan browser murid ke dalam Docker. Kita jalankan menggunakan PM2 agar hidup terus-menerus.
+
+**Jalankan sebagai `www-data`, bukan `root`.** Gateway memanggil `docker exec` untuk setiap sesi; menjalankannya sebagai `root` memberi hak tertinggi pada proses yang mengeksekusi perintah dari container. Folder proyek juga milik `www-data` (Langkah 3.E), sehingga proses ini bisa membacanya tanpa `sudo`.
 
 ```bash
 cd /var/www/linuxlab
 
-# Jalankan gateway dengan PM2.
+# Jalankan gateway dengan PM2 sebagai www-data.
+# HOME=/var/www: www-data tidak punya home biasa; PM2 dan npm butuh folder cache.
 # APP_INTERNAL_URL: alamat internal Laravel (blok Nginx 127.0.0.1:8080 di Langkah 5) untuk verifikasi token.
 # TERMINAL_WS_HOST: gateway hanya mendengarkan di localhost; browser masuk lewat Nginx /ws/terminal.
 # Secret tetap dibaca otomatis dari .env via TERMINAL_GATEWAY_SECRET.
-APP_INTERNAL_URL=http://127.0.0.1:8080 TERMINAL_WS_HOST=127.0.0.1 \
+sudo -u www-data env HOME=/var/www \
+    APP_INTERNAL_URL=http://127.0.0.1:8080 TERMINAL_WS_HOST=127.0.0.1 \
     pm2 start bin/terminal-gateway.mjs --name "linuxlab-gateway"
 
 # Simpan agar otomatis hidup saat server di-reboot
-pm2 save
-pm2 startup
+sudo -u www-data env HOME=/var/www pm2 save
+sudo env PATH=$PATH pm2 startup systemd -u www-data --hp /var/www
 ```
-*(Jika muncul perintah yang disarankan oleh PM2, salin dan jalankan perintah tersebut).*
+*(Perintah `pm2 startup` terakhir dijalankan sebagai `root` karena ia memasang unit systemd; ia akan mencetak satu perintah tambahan — jalankan perintah yang disarankan itu).*
 
 Cek statusnya:
 ```bash
-pm2 status
+sudo -u www-data env HOME=/var/www pm2 status
 ```
 *(Pastikan status `linuxlab-gateway` berwarna hijau / **online**).*
+
+> **Sudah terlanjur dijalankan sebagai `root`?** Hentikan dulu, lalu jalankan ulang sebagai `www-data` agar tidak bentrok di port 3001:
+> ```bash
+> sudo pm2 delete linuxlab-gateway
+> sudo pm2 save
+> # lalu ulangi perintah `pm2 start` di atas
+> ```
+> Memeriksa siapa pemilik proses gateway saat ini:
+> ```bash
+> ps -eo user,pid,cmd | grep terminal-gateway | grep -v grep
+> ```
+
+> **Memakai `bin/deploy-vps.sh`?** Script itu memasang gateway sebagai unit systemd (`linuxlab-gateway.service`), bukan PM2, dan memakai model kepemilikan berbeda: repo dimiliki user SSH, hanya `storage` dan `bootstrap/cache` yang grupnya `www-data`. Untuk jalur itu, perintahnya `sudo systemctl restart linuxlab-gateway`, dan `git pull`/`npm run build` dijalankan sebagai user SSH Anda — bukan `www-data`. Pilih satu jalur dan jangan dicampur pada satu server.
 
 ---
 
@@ -397,18 +431,22 @@ Selesai! Sekarang buka `https://domain-anda.com` di browser Anda! 🎉
 
 Di LinuxLab, kontainer murid yang sudah lewat dari 30 menit harus dibersihkan agar kapasitas server tidak penuh. Kita atur jadwal otomatis di server:
 
-Buka crontab:
+Buka crontab **milik `www-data`** (bukan `root`), agar file yang dibuat perintah ini tetap milik `www-data`:
 ```bash
-crontab -e
+sudo -u www-data crontab -e
 ```
 *(Jika diminta memilih editor, pilih `1` untuk nano).*
 
 Gulir ke baris paling bawah, lalu tempelkan baris ini:
 ```bash
-# Jalankan pembersihan sesi kedaluwarsa LinuxLab setiap 10 menit
-*/10 * * * * cd /var/www/linuxlab && php artisan terminal:clean-expired >> /dev/null 2>&1
+# Jalankan penjadwal Laravel setiap menit (termasuk pembersih sesi kedaluwarsa)
+* * * * * cd /var/www/linuxlab && /usr/bin/php8.4 artisan schedule:run >> /dev/null 2>&1
 ```
 *(Simpan dengan `Ctrl + O`, `Enter`, lalu `Ctrl + X`).*
+
+> Jadwal pembersihannya sendiri sudah diatur di aplikasi (`routes/console.php`, setiap menit). Karena batas sesi 30 menit, pembersihan harus berjalan tiap menit — kalau dijalankan tiap 10 menit, container bisa hidup sampai sekitar 40 menit. Ini juga memakai jalur yang sama dengan `bin/deploy-vps.sh`.
+
+> Kalau sebelumnya Anda sudah menambahkan baris ini ke crontab `root`, pindahkan: hapus dari `crontab -e` (sebagai `root`), lalu tambahkan lewat `sudo -u www-data crontab -e`. Cek hasilnya dengan `sudo -u www-data crontab -l`.
 
 ---
 
@@ -422,38 +460,72 @@ Sebelum mengumumkan website ke teman-teman, dosen, atau murid, pastikan hal beri
 - [ ] **Uji Penilaian**: Coba kerjakan salah satu latihan dan klik *Periksa Jawaban*.
 - [ ] **Uji Sertifikat**: Selesaikan seluruh modul atau buat akun uji untuk mencoba unduh sertifikat PDF dan periksa di menu *Verifikasi Sertifikat*.
 - [ ] **Cek Akun Admin**: Pastikan Anda bisa login ke `/login` menggunakan akun administrator dan menu `/admin` terbuka normal.
+- [ ] **Cek Pemilik Gateway**: `ps -eo user,pid,cmd | grep terminal-gateway | grep -v grep` harus menampilkan `www-data`, bukan `root`.
 
 ---
 
 ## 11. Panduan Update & Pemeliharaan di Masa Depan
 
-Jika di kemudian hari Anda menambahkan materi baru, mengubah desain, atau memperbaiki kode di komputer lokal dan mengunggahnya ke GitHub/GitLab, berikut cara memperbarui website di server VPS Anda:
+Jika di kemudian hari Anda menambahkan materi baru, mengubah desain, atau memperbaiki kode di komputer lokal dan mengunggahnya ke GitHub/GitLab, berikut cara memperbarui website di server VPS Anda.
+
+**Semua perintah di bawah dijalankan sebagai `www-data`**, karena folder proyek dimiliki `www-data` (Langkah 3.E). Menjalankannya sebagai `root` atau user SSH Anda akan gagal dengan `fatal: detected dubious ownership` atau `insufficient permission`.
 
 ```bash
 # 1. Masuk ke folder proyek
 cd /var/www/linuxlab
 
-# 2. Tarik kode terbaru dari Git
-git pull origin main
+# 2. Lihat dulu apakah ada perubahan lokal di server yang akan menghalangi pull
+#    (hasilnya harus kosong; kalau ada, selesaikan dulu sebelum melanjutkan)
+sudo -u www-data git status --short
 
-# 3. Perbarui paket (jika ada paket baru)
-composer install --no-dev --optimize-autoloader
-npm install
-npm run build
+# 3. Tarik kode terbaru dari Git
+sudo -u www-data git pull origin main
 
-# 4. Jalankan migrasi database (jika ada tabel/kolom baru)
-php artisan migrate --force
+# 4. Bangun ulang tampilan (wajib setiap ada perubahan di resources/)
+#    public/build tidak disimpan di Git, jadi harus dibuat ulang di server
+sudo -u www-data env HOME=/var/www npm run build
 
 # 5. Bersihkan dan perbarui cache Laravel
-php artisan optimize:clear
-php artisan optimize
+sudo -u www-data php artisan optimize:clear
+sudo -u www-data php artisan optimize
 
-# 6. Restart WebSocket Gateway
-pm2 restart linuxlab-gateway
+# 6. Restart WebSocket Gateway agar memakai kode terbaru
+sudo -u www-data env HOME=/var/www pm2 restart linuxlab-gateway
 
-# 7. Pastikan hak akses file tetap milik www-data
-chown -R www-data:www-data /var/www/linuxlab
+# 7. Muat ulang PHP-FPM (opsional, cukup bila mengubah konfigurasi PHP)
+sudo systemctl reload php8.4-fpm
 ```
+
+Langkah 4–6 adalah rutin. Dua langkah berikut **hanya dijalankan bila memang perlu** — memeriksanya lebih dulu menghemat waktu:
+
+| Kapan dijalankan | Perintah |
+|---|---|
+| Hanya bila `composer.json`/`composer.lock` berubah | `sudo -u www-data composer install --no-dev --optimize-autoloader` |
+| Hanya bila `package.json`/`package-lock.json` berubah | `sudo -u www-data env HOME=/var/www npm ci` |
+| Hanya bila ada file baru di `database/migrations/` | `sudo -u www-data php artisan migrate --force` |
+
+> **Jangan** menjalankan `php artisan migrate --seed` atau `migrate:fresh` di server produksi. Perintah itu mengisi/menghapus data contoh dan dapat menimpa database yang sedang dipakai.
+
+Cara memeriksa hasilnya:
+
+```bash
+sudo -u www-data git log --oneline -1          # commit terbaru harus sesuai laptop
+ls -l public/build/manifest.json               # tanggalnya harus baru (jam hari ini)
+ls -ld /var/www/linuxlab                       # harus www-data, bukan root
+sudo -u www-data env HOME=/var/www pm2 status  # linuxlab-gateway harus online
+```
+
+**Catatan efek restart gateway:** semua terminal yang sedang terbuka akan terputus. Container dan sesi di database tetap hidup, jadi murid cukup menyambung ulang — tidak ada progres yang hilang.
+
+### Jika muncul `fatal: detected dubious ownership`
+
+Berarti perintah dijalankan oleh user yang bukan pemilik folder proyek. Jalankan sebagai `www-data`:
+
+```bash
+sudo -u www-data git pull origin main
+```
+
+Menambahkan `git config --global --add safe.directory /var/www/linuxlab` hanya mematikan peringatan tanpa memberi izin tulis — setelah itu `git pull` tetap gagal, atau berakhir dengan file milik user yang salah.
 
 ### Memeriksa Status Kontainer di Server
 Kapan pun Anda ingin melihat ada berapa murid yang sedang latihan saat ini:
