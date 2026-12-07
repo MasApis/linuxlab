@@ -5,7 +5,7 @@ import { Link } from '@inertiajs/vue3';
 interface Props {
     variant?: 'primary' | 'secondary' | 'accent' | 'danger' | 'ghost';
     size?: 'sm' | 'md' | 'lg';
-    type?: 'button' | 'submit' | 'reset';
+    type?: 'button' | 'submit' | 'reset' | null;
     disabled?: boolean;
     loading?: boolean;
     href?: string;
@@ -14,7 +14,9 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
     variant: 'primary',
     size: 'md',
-    type: 'button',
+    // null = tetap "submit" default browser di dalam <form>.
+    // (undefined akan jatuh ke default prop "button", membuat tombol simpan mati.)
+    type: null,
     disabled: false,
     loading: false,
     href: undefined,
@@ -73,7 +75,7 @@ const sizeClasses = computed(() => {
 
     <button
         v-else
-        :type="type"
+        :type="type ?? undefined"
         :disabled="disabled || loading"
         :class="[baseClasses, variantClasses, sizeClasses]"
     >

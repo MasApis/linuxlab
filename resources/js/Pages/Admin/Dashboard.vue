@@ -244,7 +244,7 @@ const formatDate = (dateStr: string) => {
                 <!-- Pertanyaan Forum Terbaru -->
                 <AppCard title="Pertanyaan Forum Terbaru" subtitle="Pertanyaan yang baru saja diajukan oleh siswa">
                     <template #header-action>
-                        <Link href="/admin/forum" class="text-xs text-brand-primary-light hover:underline font-mono">
+                        <Link href="/admin/forum" class="inline-flex items-center min-h-8 text-xs text-brand-primary-light hover:underline font-mono">
                             Lihat Semua →
                         </Link>
                     </template>
@@ -288,7 +288,7 @@ const formatDate = (dateStr: string) => {
                 <!-- Pendaftaran Pengguna Terbaru -->
                 <AppCard title="Pengguna Terbaru" subtitle="Pendaftaran akun pengguna dan administrator terakhir">
                     <template #header-action>
-                        <Link href="/admin/users" class="text-xs text-brand-primary-light hover:underline font-mono">
+                        <Link href="/admin/users" class="inline-flex items-center min-h-8 text-xs text-brand-primary-light hover:underline font-mono">
                             Kelola Semua →
                         </Link>
                     </template>

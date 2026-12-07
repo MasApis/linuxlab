@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue';
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
 import { Head, useForm, router } from '@inertiajs/vue3';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 import AppCard from '@/Components/AppCard.vue';
@@ -162,6 +162,13 @@ const closeModal = () => {
     exerciseForm.reset();
 };
 
+// Escape menutup dialog; aktif hanya saat dialog terbuka.
+const onEscape = (e: KeyboardEvent) => {
+    if (e.key === 'Escape' && isModalOpen.value) closeModal();
+};
+onMounted(() => window.addEventListener('keydown', onEscape));
+onBeforeUnmount(() => window.removeEventListener('keydown', onEscape));
+
 const applyJsonTemplate = (templateType: string) => {
     switch (templateType) {
         case 'system_state':
@@ -200,10 +207,14 @@ const submitExercise = () => {
     if (editingExercise.value) {
         exerciseForm.patch(`/admin/exercises/${editingExercise.value.id}`, {
             onSuccess: () => closeModal(),
+            // Inertia memanggil onError (bukan onSuccess) saat validasi gagal → modal tetap terbuka
+            // agar pesan error di dalamnya bisa dibaca.
         });
     } else {
         exerciseForm.post('/admin/exercises', {
             onSuccess: () => closeModal(),
+            // Inertia memanggil onError (bukan onSuccess) saat validasi gagal → modal tetap terbuka
+            // agar pesan error di dalamnya bisa dibaca.
         });
     }
 };
@@ -227,6 +238,21 @@ const hintForm = useForm({
     content: '',
     order: 1,
 });
+
+// Baris yang sedang diedit/dihapus di-hidrasi ulang dari props setelah Inertia reload,
+// supaya content/order di form tidak kembali ke nilai lama.
+const hydrateHint = (id: number) => {
+    const hint = activeHintExercise.value?.hints?.find(h => h.id === id) ?? null;
+    if (!hint) {
+        editingHint.value = null;
+        hintForm.reset();
+    } else if (editingHint.value?.id === id) {
+        editingHint.value = hint;
+        hintForm.content = hint.content;
+        hintForm.order = hint.order;
+    }
+    return hint;
+};
 
 const openHintsManager = (ex: ExerciseItem) => {
     activeHintExerciseId.value = ex.id;
@@ -263,9 +289,13 @@ const submitHint = () => {
     if (!activeHintExercise.value) return;
 
     if (editingHint.value) {
-        hintForm.patch(`/admin/hints/${editingHint.value.id}`, {
+        const editedId = editingHint.value.id;
+        hintForm.patch(`/admin/hints/${editedId}`, {
             preserveScroll: true,
-            onSuccess: () => cancelEditHint(),
+            onSuccess: () => {
+                cancelEditHint();
+                hydrateHint(editedId);
+            },
         });
     } else {
         const targetExerciseId = activeHintExercise.value.id;
@@ -290,6 +320,7 @@ const deleteHint = (hint: HintItem) => {
     if (confirm('Hapus petunjuk (hint) ini?')) {
         router.delete(`/admin/hints/${hint.id}`, {
             preserveScroll: true,
+            onSuccess: () => hydrateHint(hint.id),
         });
     }
 };
@@ -399,16 +430,18 @@ const deleteHint = (hint: HintItem) => {
                         <input
                             v-model="searchQuery"
                             type="text"
+                            aria-label="Cari latihan"
                             placeholder="Cari latihan berdasarkan judul / instruksi..."
-                            class="w-full bg-surface-elevated pl-8 pr-3 py-1.5 rounded-input border border-border text-xs text-text-primary placeholder:text-text-muted focus:border-brand-primary outline-none"
+                            class="w-full bg-surface-elevated pl-8 pr-3 py-2 rounded-input border border-border text-xs text-text-primary placeholder:text-text-muted focus:border-brand-primary outline-none"
                         />
                     </div>
 
                     <div class="flex items-center gap-2.5 w-full md:w-auto overflow-x-auto">
                         <select
                             v-model="filterModuleId"
+                            aria-label="Filter modul"
                             @change="filterLessonId = ''"
-                            class="bg-surface-elevated border border-border text-xs rounded-input px-3 py-1.5 text-text-primary focus:border-brand-primary outline-none"
+                            class="bg-surface-elevated border border-border text-xs rounded-input px-3 py-2 text-text-primary focus:border-brand-primary outline-none"
                         >
                             <option value="">Semua Modul Induk</option>
                             <option v-for="m in modules" :key="m.id" :value="m.id">
@@ -418,7 +451,8 @@ const deleteHint = (hint: HintItem) => {
 
                         <select
                             v-model="filterLessonId"
-                            class="bg-surface-elevated border border-border text-xs rounded-input px-3 py-1.5 text-text-primary focus:border-brand-primary outline-none"
+                            aria-label="Filter pelajaran"
+                            class="bg-surface-elevated border border-border text-xs rounded-input px-3 py-2 text-text-primary focus:border-brand-primary outline-none"
                         >
                             <option value="">Semua Pelajaran</option>
                             <option v-for="l in availableLessons" :key="l.id" :value="l.id">
@@ -428,7 +462,8 @@ const deleteHint = (hint: HintItem) => {
 
                         <select
                             v-model="sortBy"
-                            class="bg-surface-elevated border border-border text-xs rounded-input px-3 py-1.5 text-text-primary focus:border-brand-primary outline-none font-medium"
+                            aria-label="Urutkan latihan"
+                            class="bg-surface-elevated border border-border text-xs rounded-input px-3 py-2 text-text-primary focus:border-brand-primary outline-none font-medium"
                         >
                             <option value="order">Urutan: Kurikulum (#Order)</option>
                             <option value="latest">Urutan: Terbaru Ditambahkan</option>
@@ -497,7 +532,7 @@ const deleteHint = (hint: HintItem) => {
                                         <button
                                             type="button"
                                             @click="openHintsManager(ex)"
-                                            class="p-1.5 rounded hover:bg-surface-elevated text-brand-primary-light"
+                                            class="admin-icon-btn"
                                             title="Kelola Hint"
                                         >
                                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -507,7 +542,7 @@ const deleteHint = (hint: HintItem) => {
                                         <button
                                             type="button"
                                             @click="openEditModal(ex)"
-                                            class="p-1.5 rounded hover:bg-surface-elevated text-text-muted hover:text-text-primary"
+                                            class="admin-icon-btn"
                                             title="Ubah Latihan"
                                         >
                                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -517,7 +552,7 @@ const deleteHint = (hint: HintItem) => {
                                         <button
                                             type="button"
                                             @click="deleteExercise(ex)"
-                                            class="p-1.5 rounded hover:bg-surface-elevated text-brand-danger-light/70 hover:text-brand-danger-light"
+                                            class="admin-icon-btn"
                                             title="Hapus Latihan"
                                         >
                                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -538,7 +573,7 @@ const deleteHint = (hint: HintItem) => {
             </div>
 
             <!-- SLIDE-OVER / MODAL: FORMULIR TAMBAH / UBAH LATIHAN -->
-            <div v-if="isModalOpen" class="fixed inset-0 z-50 overflow-hidden flex items-center justify-center p-4">
+            <div v-if="isModalOpen" class="fixed inset-0 z-50 overflow-hidden flex items-center justify-center p-4" role="dialog" aria-modal="true">
                 <div class="fixed inset-0 bg-black/75 backdrop-blur-xs" @click="closeModal"></div>
 
                 <div class="relative w-full max-w-3xl bg-surface-card border border-border rounded-card shadow-2xl p-6 z-10 space-y-5 max-h-[92vh] overflow-y-auto">
@@ -560,7 +595,7 @@ const deleteHint = (hint: HintItem) => {
                         <button
                             type="button"
                             @click="closeModal"
-                            class="text-text-muted hover:text-text-primary p-1.5 rounded hover:bg-surface-elevated"
+                            class="admin-icon-btn"
                         >
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -760,7 +795,7 @@ const deleteHint = (hint: HintItem) => {
             </div>
 
             <!-- MODAL: KELOLA HINT UNTUK LATIHAN -->
-            <div v-if="isHintModalOpen && activeHintExercise" class="fixed inset-0 z-50 overflow-hidden flex items-center justify-center p-4">
+            <div v-if="isHintModalOpen && activeHintExercise" class="fixed inset-0 z-50 overflow-hidden flex items-center justify-center p-4" role="dialog" aria-modal="true">
                 <div class="fixed inset-0 bg-black/75 backdrop-blur-xs" @click="closeHintsManager"></div>
 
                 <div class="relative w-full max-w-2xl bg-surface-card border border-border rounded-card shadow-2xl p-6 z-10 space-y-5 max-h-[90vh] overflow-y-auto">
@@ -780,7 +815,7 @@ const deleteHint = (hint: HintItem) => {
                         <button
                             type="button"
                             @click="closeHintsManager"
-                            class="text-text-muted hover:text-text-primary p-1 rounded"
+                            class="admin-icon-btn"
                         >
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -865,8 +900,8 @@ const deleteHint = (hint: HintItem) => {
                                     <button
                                         type="button"
                                         @click="startEditHint(hint)"
-                                        class="p-1 rounded hover:bg-surface-card text-text-muted hover:text-text-primary"
-                                        title="Ubah"
+                                        class="admin-icon-btn"
+                                        title="Ubah hint"
                                     >
                                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -875,8 +910,8 @@ const deleteHint = (hint: HintItem) => {
                                     <button
                                         type="button"
                                         @click="deleteHint(hint)"
-                                        class="p-1 rounded hover:bg-surface-card text-brand-danger-light/70 hover:text-brand-danger-light"
-                                        title="Hapus"
+                                        class="admin-icon-btn"
+                                        title="Hapus hint"
                                     >
                                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />

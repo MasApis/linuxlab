@@ -2,6 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer components {
+    /* Tombol ikon aksi baris tabel/modal admin: target sentuh 36px + label aksesibel */
+    .admin-icon-btn {
+        @apply inline-flex items-center justify-center p-2 rounded-button text-text-muted hover:bg-surface-elevated hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary;
+    }
+}
+
 @layer base {
     :root {
         color-scheme: light;

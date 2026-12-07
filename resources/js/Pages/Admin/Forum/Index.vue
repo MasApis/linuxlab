@@ -135,14 +135,16 @@ const formatDate = (dateStr: string) => {
                         v-model="searchInput"
                         type="text"
                         placeholder="Cari kata kunci judul/isi/penulis..."
-                        class="w-full bg-surface-elevated pl-8 pr-3 py-1.5 rounded-input border border-border text-xs text-text-primary placeholder:text-text-muted focus:border-brand-primary outline-none"
+                        aria-label="Cari pertanyaan forum"
+                        class="w-full bg-surface-elevated pl-8 pr-3 py-2 rounded-input border border-border text-xs text-text-primary placeholder:text-text-muted focus:border-brand-primary outline-none"
                     />
                 </form>
 
                 <div class="flex items-center gap-3 w-full sm:w-auto">
                     <select
                         v-model="statusFilter"
-                        class="bg-surface-elevated border border-border text-xs rounded-input px-3 py-1.5 text-text-primary focus:border-brand-primary outline-none"
+                        aria-label="Filter status pertanyaan"
+                        class="bg-surface-elevated border border-border text-xs rounded-input px-3 py-2 text-text-primary focus:border-brand-primary outline-none"
                     >
                         <option value="">Semua Status Pertanyaan</option>
                         <option value="resolved">Terselesaikan (Ada Jawaban Terbaik)</option>
@@ -201,6 +203,7 @@ const formatDate = (dateStr: string) => {
                                 @click="deleteQuestion(question)"
                                 class="px-2.5 py-1 text-xs font-semibold rounded bg-brand-danger/10 hover:bg-brand-danger/20 text-brand-danger-light border border-brand-danger/30 inline-flex items-center gap-1"
                                 title="Hapus Pertanyaan Beserta Jawaban"
+                                aria-label="Hapus pertanyaan beserta jawaban"
                             >
                                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -249,7 +252,7 @@ const formatDate = (dateStr: string) => {
                                 <button
                                     type="button"
                                     @click="deleteAnswer(ans)"
-                                    class="p-1 rounded text-brand-danger-light hover:bg-surface-elevated shrink-0"
+                                    class="admin-icon-btn shrink-0"
                                     title="Hapus Jawaban"
                                 >
                                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -266,6 +269,29 @@ const formatDate = (dateStr: string) => {
 
                 <div v-if="questions.data.length === 0" class="text-center py-12 bg-surface-card rounded-card border border-border text-xs text-text-muted">
                     Tidak ada pertanyaan forum yang cocok.
+                </div>
+
+                <!-- Navigasi halaman: paginate(15), tanpa ini pertanyaan lama tak terjangkau -->
+                <div
+                    v-if="questions.last_page > 1"
+                    class="flex items-center justify-between gap-3 px-4 py-3 border border-border rounded-card bg-surface-card text-xs text-text-muted"
+                >
+                    <span>Halaman {{ questions.current_page }} dari {{ questions.last_page }}</span>
+                    <div class="flex items-center gap-2">
+                        <button
+                            v-for="(link, i) in questions.links"
+                            :key="i"
+                            type="button"
+                            :disabled="!link.url"
+                            @click="link.url && router.get(link.url, {}, { preserveState: true, preserveScroll: true })"
+                            class="min-w-9 min-h-9 px-2 rounded-button border font-mono disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
+                            :class="link.active ? 'bg-brand-primary text-white border-brand-primary' : 'bg-surface-elevated border-border hover:bg-surface-high'"
+                            :aria-label="`Halaman ${link.label}`"
+                            :aria-current="link.active ? 'page' : undefined"
+                        >
+                            <span v-html="link.label" />
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>

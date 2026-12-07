@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, onMounted, onBeforeUnmount } from 'vue';
 import { Head, useForm, router } from '@inertiajs/vue3';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 import AppCard from '@/Components/AppCard.vue';
@@ -70,16 +70,27 @@ const closeModal = () => {
     badgeForm.reset();
 };
 
+// Escape menutup dialog; aktif hanya saat dialog terbuka.
+const onEscape = (e: KeyboardEvent) => {
+    if (e.key === 'Escape' && isModalOpen.value) closeModal();
+};
+onMounted(() => window.addEventListener('keydown', onEscape));
+onBeforeUnmount(() => window.removeEventListener('keydown', onEscape));
+
 const submitBadge = () => {
     badgeForm.criteria_value = criteriaValueText.value;
 
     if (editingBadge.value) {
         badgeForm.patch(`/admin/badges/${editingBadge.value.id}`, {
             onSuccess: () => closeModal(),
+            // Inertia memanggil onError (bukan onSuccess) saat validasi gagal → modal tetap terbuka
+            // agar pesan error di dalamnya bisa dibaca.
         });
     } else {
         badgeForm.post('/admin/badges', {
             onSuccess: () => closeModal(),
+            // Inertia memanggil onError (bukan onSuccess) saat validasi gagal → modal tetap terbuka
+            // agar pesan error di dalamnya bisa dibaca.
         });
     }
 };
@@ -172,7 +183,7 @@ const deleteBadge = (badge: BadgeItem) => {
                                         <button
                                             type="button"
                                             @click="openEditModal(badge)"
-                                            class="p-1.5 rounded hover:bg-surface-elevated text-text-muted hover:text-text-primary"
+                                            class="admin-icon-btn"
                                             title="Ubah Lencana"
                                         >
                                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -182,7 +193,7 @@ const deleteBadge = (badge: BadgeItem) => {
                                         <button
                                             type="button"
                                             @click="deleteBadge(badge)"
-                                            class="p-1.5 rounded hover:bg-surface-elevated text-brand-danger-light/70 hover:text-brand-danger-light"
+                                            class="admin-icon-btn"
                                             title="Hapus Lencana"
                                         >
                                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -203,7 +214,7 @@ const deleteBadge = (badge: BadgeItem) => {
             </AppCard>
 
             <!-- Modal: Tambah / Ubah Lencana -->
-            <div v-if="isModalOpen" class="fixed inset-0 z-50 overflow-hidden flex items-center justify-center p-4">
+            <div v-if="isModalOpen" class="fixed inset-0 z-50 overflow-hidden flex items-center justify-center p-4" role="dialog" aria-modal="true">
                 <div class="fixed inset-0 bg-black/75 backdrop-blur-xs" @click="closeModal"></div>
 
                 <div class="relative w-full max-w-xl bg-surface-card border border-border rounded-card shadow-2xl p-6 z-10 space-y-4 max-h-[90vh] overflow-y-auto">
@@ -214,7 +225,9 @@ const deleteBadge = (badge: BadgeItem) => {
                         <button
                             type="button"
                             @click="closeModal"
-                            class="text-text-muted hover:text-text-primary p-1 rounded"
+                            class="admin-icon-btn"
+                            title="Tutup"
+                            aria-label="Tutup formulir lencana"
                         >
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -245,8 +258,9 @@ const deleteBadge = (badge: BadgeItem) => {
                                         :key="sym"
                                         type="button"
                                         @click="badgeForm.icon = sym"
-                                        class="w-6 h-6 rounded bg-surface-elevated hover:bg-surface-high border border-border text-xs flex items-center justify-center"
+                                        class="w-9 h-9 rounded-button bg-surface-elevated hover:bg-surface-high border border-border text-sm flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
                                         :title="sym"
+                                        :aria-label="`Gunakan ikon ${sym}`"
                                     >
                                         {{ sym }}
                                     </button>

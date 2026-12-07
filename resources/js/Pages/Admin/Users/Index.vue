@@ -120,14 +120,16 @@ const formatDate = (dateStr: string) => {
                         v-model="searchInput"
                         type="text"
                         placeholder="Cari nama, username, atau email..."
-                        class="w-full bg-surface-elevated pl-8 pr-3 py-1.5 rounded-input border border-border text-xs text-text-primary placeholder:text-text-muted focus:border-brand-primary outline-none"
+                        aria-label="Cari pengguna"
+                        class="w-full bg-surface-elevated pl-8 pr-3 py-2 rounded-input border border-border text-xs text-text-primary placeholder:text-text-muted focus:border-brand-primary outline-none"
                     />
                 </form>
 
                 <div class="flex items-center gap-3 w-full sm:w-auto">
                     <select
                         v-model="roleFilter"
-                        class="bg-surface-elevated border border-border text-xs rounded-input px-3 py-1.5 text-text-primary focus:border-brand-primary outline-none"
+                        aria-label="Filter peran pengguna"
+                        class="bg-surface-elevated border border-border text-xs rounded-input px-3 py-2 text-text-primary focus:border-brand-primary outline-none"
                     >
                         <option value="">Semua Peran</option>
                         <option value="user">User Biasa</option>
@@ -136,7 +138,8 @@ const formatDate = (dateStr: string) => {
 
                     <select
                         v-model="statusFilter"
-                        class="bg-surface-elevated border border-border text-xs rounded-input px-3 py-1.5 text-text-primary focus:border-brand-primary outline-none"
+                        aria-label="Filter status akun"
+                        class="bg-surface-elevated border border-border text-xs rounded-input px-3 py-2 text-text-primary focus:border-brand-primary outline-none"
                     >
                         <option value="">Semua Status</option>
                         <option value="active">Aktif</option>
@@ -205,23 +208,20 @@ const formatDate = (dateStr: string) => {
                                     {{ formatDate(u.created_at) }}
                                 </td>
                                 <td class="py-3.5 px-4 text-right">
-                                    <!-- Jika akun sendiri: tombol dinonaktifkan sesuai FR-ADMIN-04 -->
-                                    <button
+                                    <!-- Akun sendiri: status dikunci FR-ADMIN-04, tampilkan sebagai keterangan bukan tombol mati -->
+                                    <span
                                         v-if="u.id === currentAdminId"
-                                        type="button"
-                                        disabled
-                                        class="px-3 py-1 rounded text-xs font-mono bg-surface-elevated text-text-dim border border-border opacity-50 cursor-not-allowed"
-                                        title="Administrator tidak dapat menonaktifkan akun sendiri (FR-ADMIN-04)"
+                                        class="inline-block text-xs text-text-dim"
                                     >
-                                        Akun Sendiri (Terkunci)
-                                    </button>
+                                        Status akun Anda terkunci
+                                    </span>
 
                                     <!-- Akun pengguna lain -->
                                     <button
                                         v-else
                                         type="button"
                                         @click="toggleUserStatus(u)"
-                                        class="px-3 py-1 rounded text-xs font-semibold font-mono transition-colors border"
+                                        class="px-3 py-2 min-h-9 rounded-button text-xs font-semibold font-mono transition-colors border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
                                         :class="u.is_active
                                             ? 'bg-brand-danger/10 hover:bg-brand-danger/20 text-brand-danger-light border-brand-danger/30'
                                             : 'bg-brand-primary/10 hover:bg-brand-primary/20 text-brand-primary-light border-brand-primary/30'"
@@ -237,6 +237,29 @@ const formatDate = (dateStr: string) => {
                             </tr>
                         </tbody>
                     </table>
+                </div>
+
+                <!-- Navigasi halaman: data dipotong 15 per halaman, tanpa ini baris ke-16 tidak terjangkau -->
+                <div
+                    v-if="users.last_page > 1"
+                    class="flex items-center justify-between gap-3 px-4 py-3 border-t border-border text-xs text-text-muted"
+                >
+                    <span>Halaman {{ users.current_page }} dari {{ users.last_page }}</span>
+                    <div class="flex items-center gap-2">
+                        <button
+                            v-for="(link, i) in users.links"
+                            :key="i"
+                            type="button"
+                            :disabled="!link.url"
+                            @click="link.url && router.get(link.url, {}, { preserveState: true, preserveScroll: true })"
+                            class="min-w-9 min-h-9 px-2 rounded-button border font-mono disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
+                            :class="link.active ? 'bg-brand-primary text-white border-brand-primary' : 'bg-surface-elevated border-border hover:bg-surface-high'"
+                            :aria-label="`Halaman ${link.label}`"
+                            :aria-current="link.active ? 'page' : undefined"
+                        >
+                            <span v-html="link.label" />
+                        </button>
+                    </div>
                 </div>
             </AppCard>
         </div>

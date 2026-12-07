@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue';
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
 import { Head, Link, useForm, router } from '@inertiajs/vue3';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 import AppCard from '@/Components/AppCard.vue';
@@ -95,14 +95,25 @@ const closeModal = () => {
     form.reset();
 };
 
+// Escape menutup dialog; aktif hanya saat dialog terbuka.
+const onEscape = (e: KeyboardEvent) => {
+    if (e.key === 'Escape' && isModalOpen.value) closeModal();
+};
+onMounted(() => window.addEventListener('keydown', onEscape));
+onBeforeUnmount(() => window.removeEventListener('keydown', onEscape));
+
 const submitForm = () => {
     if (editingLesson.value) {
         form.patch(`/admin/lessons/${editingLesson.value.slug}`, {
             onSuccess: () => closeModal(),
+            // Inertia memanggil onError (bukan onSuccess) saat validasi gagal → modal tetap terbuka
+            // agar pesan error di dalamnya bisa dibaca.
         });
     } else {
         form.post('/admin/lessons', {
             onSuccess: () => closeModal(),
+            // Inertia memanggil onError (bukan onSuccess) saat validasi gagal → modal tetap terbuka
+            // agar pesan error di dalamnya bisa dibaca.
         });
     }
 };
@@ -138,6 +149,7 @@ const deleteLesson = (lesson: LessonItem) => {
                 <div class="flex flex-wrap items-center gap-3">
                     <select
                         v-model="filterModuleId"
+                        aria-label="Filter modul induk"
                         class="bg-surface-elevated border border-border text-xs rounded-input px-3 py-2 text-text-primary focus:border-brand-primary outline-none"
                     >
                         <option value="">Semua Modul Induk</option>
@@ -148,6 +160,7 @@ const deleteLesson = (lesson: LessonItem) => {
 
                     <select
                         v-model="sortBy"
+                        aria-label="Urutkan pelajaran"
                         class="bg-surface-elevated border border-border text-xs rounded-input px-3 py-2 text-text-primary focus:border-brand-primary outline-none"
                     >
                         <option value="order">Urutan: Kurikulum (#Order)</option>
@@ -213,7 +226,7 @@ const deleteLesson = (lesson: LessonItem) => {
                                         <button
                                             type="button"
                                             @click="openEditModal(lesson)"
-                                            class="p-1.5 rounded hover:bg-surface-elevated text-text-muted hover:text-text-primary"
+                                            class="admin-icon-btn"
                                             title="Ubah Pelajaran"
                                         >
                                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -223,7 +236,7 @@ const deleteLesson = (lesson: LessonItem) => {
                                         <button
                                             type="button"
                                             @click="deleteLesson(lesson)"
-                                            class="p-1.5 rounded hover:bg-surface-elevated text-brand-danger-light/70 hover:text-brand-danger-light"
+                                            class="admin-icon-btn"
                                             title="Hapus Pelajaran"
                                         >
                                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -244,7 +257,7 @@ const deleteLesson = (lesson: LessonItem) => {
             </AppCard>
 
             <!-- Modal Slide-over: Tambah / Ubah Pelajaran -->
-            <div v-if="isModalOpen" class="fixed inset-0 z-50 overflow-hidden flex items-center justify-center p-4">
+            <div v-if="isModalOpen" class="fixed inset-0 z-50 overflow-hidden flex items-center justify-center p-4" role="dialog" aria-modal="true">
                 <div class="fixed inset-0 bg-black/70 backdrop-blur-xs" @click="closeModal"></div>
 
                 <div class="relative w-full max-w-2xl bg-surface-card border border-border rounded-card shadow-2xl p-6 z-10 space-y-4 max-h-[90vh] overflow-y-auto">
@@ -255,7 +268,7 @@ const deleteLesson = (lesson: LessonItem) => {
                         <button
                             type="button"
                             @click="closeModal"
-                            class="text-text-muted hover:text-text-primary p-1 rounded"
+                            class="admin-icon-btn"
                         >
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
