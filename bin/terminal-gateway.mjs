@@ -20,6 +20,30 @@ const APP_URL = process.env.APP_INTERNAL_URL || process.env.APP_URL || 'http://1
 const GATEWAY_SECRET = loadGatewaySecret();
 // Hanya karakter aman untuk nama/ID container Docker
 const SAFE_CONTAINER_ID = /^[a-zA-Z0-9][a-zA-Z0-9_.-]+$/;
+// Validasi ulang token sesi selama koneksi terbuka, agar pencabutan akses
+// (mis. akun dinonaktifkan admin) tidak menunggu koneksi ditutup pengguna.
+const RECHECK_INTERVAL_MS = parseInt(process.env.TERMINAL_RECHECK_INTERVAL_MS || '60000', 10);
+
+/**
+ * Validasi token sesi ke backend Laravel. Mengembalikan data sesi atau null.
+ */
+async function verifySessionToken(token) {
+    const baseAppUrl = APP_URL.replace('localhost', '127.0.0.1');
+    const verifyUrl = `${baseAppUrl}/internal/terminal/verify?token=${encodeURIComponent(token)}`;
+    const headers = { 'Accept': 'application/json' };
+    if (GATEWAY_SECRET) {
+        headers['X-Gateway-Secret'] = GATEWAY_SECRET;
+    }
+
+    const response = await fetch(verifyUrl, { headers });
+    if (!response.ok) {
+        return null;
+    }
+
+    const sessionData = await response.json();
+
+    return sessionData.valid ? sessionData : null;
+}
 
 const server = http.createServer((req, res) => {
     // Health check endpoint untuk backend
@@ -54,25 +78,10 @@ server.on('upgrade', async (request, socket, head) => {
 
     try {
         // Validasi token sesi ke backend Laravel internal (gunakan 127.0.0.1 untuk keandalan IPv4)
-        const baseAppUrl = APP_URL.replace('localhost', '127.0.0.1');
-        const verifyUrl = `${baseAppUrl}/internal/terminal/verify?token=${encodeURIComponent(token)}`;
-        const headers = { 'Accept': 'application/json' };
-        if (GATEWAY_SECRET) {
-            headers['X-Gateway-Secret'] = GATEWAY_SECRET;
-        }
-        const response = await fetch(verifyUrl, { headers });
+        const sessionData = await verifySessionToken(token);
 
-
-        if (!response.ok) {
+        if (!sessionData || !sessionData.container_id) {
             console.warn('[Gateway] Token sesi tidak valid (ditolak backend).');
-            socket.write('HTTP/1.1 403 Forbidden\r\n\r\n');
-            socket.destroy();
-            return;
-        }
-
-        const sessionData = await response.json();
-
-        if (!sessionData.valid || !sessionData.container_id) {
             socket.write('HTTP/1.1 403 Forbidden\r\n\r\n');
             socket.destroy();
             return;
@@ -88,7 +97,7 @@ server.on('upgrade', async (request, socket, head) => {
 
         // Token valid! Upgrade koneksi ke WebSocket
         wss.handleUpgrade(request, socket, head, (ws) => {
-            wss.emit('connection', ws, request, sessionData);
+            wss.emit('connection', ws, request, { ...sessionData, token });
         });
     } catch (err) {
         console.error('[Gateway] Kesalahan saat memverifikasi sesi ke backend:', err);
@@ -106,6 +115,36 @@ wss.on('connection', (ws, request, sessionData) => {
     // Sambungkan stream ke container Docker menggunakan pseudo-terminal (script)
     // script -qec "docker exec -it ..." /dev/null mengalokasikan PTY nyata di Linux
     let termProcess = null;
+
+    // Cek ulang berkala: tutup koneksi bila sesi dicabut (mis. akun dinonaktifkan admin).
+    // Gangguan sementara backend tidak memutus koneksi yang masih sah.
+    let recheckTimer = null;
+    const stopRecheck = () => {
+        if (recheckTimer) {
+            clearInterval(recheckTimer);
+            recheckTimer = null;
+        }
+    };
+
+    if (RECHECK_INTERVAL_MS > 0) {
+        recheckTimer = setInterval(async () => {
+            if (ws.readyState !== WebSocket.OPEN) return;
+
+            let stillValid;
+            try {
+                stillValid = (await verifySessionToken(sessionData.token)) !== null;
+            } catch (err) {
+                console.error('[Gateway] Gagal memeriksa ulang sesi:', err);
+                return;
+            }
+
+            if (!stillValid && ws.readyState === WebSocket.OPEN) {
+                console.log(`[Gateway] Sesi container ${containerId} dicabut backend, koneksi ditutup.`);
+                ws.send('\r\n\x1b[33m[Sesi terminal diakhiri oleh administrator]\x1b[0m\r\n');
+                ws.close(1000, 'Session revoked');
+            }
+        }, RECHECK_INTERVAL_MS);
+    }
 
     if (process.platform === 'win32') {
         // Alokasikan PTY di dalam container saat gateway berjalan di Windows.
@@ -135,6 +174,7 @@ wss.on('connection', (ws, request, sessionData) => {
     });
 
     termProcess.on('error', (err) => {
+        stopRecheck();
         console.error(`[Gateway] Error pada proses container ${containerId}:`, err);
         if (ws.readyState === WebSocket.OPEN) {
             ws.send(`\r\n\x1b[31m[Kesalahan Sistem] Gagal menjalankan shell terminal: ${err.message}\x1b[0m\r\n`);
@@ -143,6 +183,7 @@ wss.on('connection', (ws, request, sessionData) => {
     });
 
     termProcess.on('close', (code) => {
+        stopRecheck();
         console.log(`[Gateway] Sesi container ${containerId} ditutup (exit code: ${code})`);
         if (ws.readyState === WebSocket.OPEN) {
             ws.send('\r\n\x1b[33m[Sesi terminal ditutup]\x1b[0m\r\n');
@@ -183,6 +224,7 @@ wss.on('connection', (ws, request, sessionData) => {
     });
 
     ws.on('close', () => {
+        stopRecheck();
         console.log(`[Gateway] Sambungan WebSocket pengguna ${userId} terputus`);
         if (termProcess && !termProcess.killed) {
             termProcess.kill('SIGHUP');
@@ -190,6 +232,7 @@ wss.on('connection', (ws, request, sessionData) => {
     });
 
     ws.on('error', (err) => {
+        stopRecheck();
         console.error('[Gateway] WebSocket client error:', err);
         if (termProcess && !termProcess.killed) {
             termProcess.kill('SIGHUP');

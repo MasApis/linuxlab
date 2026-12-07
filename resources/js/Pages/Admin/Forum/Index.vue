@@ -3,6 +3,9 @@ import { ref, watch } from 'vue';
 import { Head, router } from '@inertiajs/vue3';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 import AppCard from '@/Components/AppCard.vue';
+import AppButton from '@/Components/AppButton.vue';
+import AppPagination from '@/Components/AppPagination.vue';
+import AppConfirmDialog from '@/Components/AppConfirmDialog.vue';
 
 interface AnswerItem {
     id: number;
@@ -73,20 +76,33 @@ watch(statusFilter, () => {
     applyFilters();
 });
 
+// Satu dialog konfirmasi untuk pertanyaan & jawaban: penghapusan selalu destruktif.
+type PendingDelete =
+    | { kind: 'question'; item: QuestionItem }
+    | { kind: 'answer'; item: AnswerItem };
+
+const pendingDelete = ref<PendingDelete | null>(null);
+
 const deleteQuestion = (q: QuestionItem) => {
-    if (confirm(`Hapus pertanyaan "${q.title}"? Seluruh jawaban dan upvote terkait akan ikut terhapus secara permanen.`)) {
-        router.delete(`/admin/forum/questions/${q.id}`, {
-            preserveScroll: true,
-        });
-    }
+    pendingDelete.value = { kind: 'question', item: q };
 };
 
 const deleteAnswer = (ans: AnswerItem) => {
-    if (confirm('Hapus jawaban forum ini? Seluruh upvote terkait akan ikut terhapus.')) {
-        router.delete(`/admin/forum/answers/${ans.id}`, {
-            preserveScroll: true,
-        });
-    }
+    pendingDelete.value = { kind: 'answer', item: ans };
+};
+
+const confirmDelete = () => {
+    if (!pendingDelete.value) return;
+
+    const target = pendingDelete.value;
+    const url = target.kind === 'question'
+        ? `/admin/forum/questions/${target.item.id}`
+        : `/admin/forum/answers/${target.item.id}`;
+
+    router.delete(url, {
+        preserveScroll: true,
+        onFinish: () => (pendingDelete.value = null),
+    });
 };
 
 const formatDate = (dateStr: string) => {
@@ -118,38 +134,35 @@ const formatDate = (dateStr: string) => {
                         </h1>
                     </div>
                     <p class="text-sm text-text-muted">
-                        Tinjau dan moderasi diskusi pelajaran. Hapus pertanyaan atau jawaban yang tidak pantas beserta data ikutannya (FR-ADMIN-03).
+                        Tinjau dan moderasi diskusi pelajaran. Hapus pertanyaan atau jawaban yang tidak pantas beserta data ikutannya.
                     </p>
                 </div>
             </div>
 
             <!-- Toolbar Pencarian & Filter -->
-            <div class="bg-surface-card rounded-card border border-border p-4 flex flex-col sm:flex-row gap-3 items-center justify-between">
-                <form @submit.prevent="applyFilters" class="relative w-full sm:w-80">
-                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-text-dim pointer-events-none">
+            <div class="admin-toolbar">
+                <form @submit.prevent="applyFilters" class="admin-search">
+                    <span class="admin-search-icon">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                         </svg>
                     </span>
                     <input
                         v-model="searchInput"
-                        type="text"
-                        placeholder="Cari kata kunci judul/isi/penulis..."
+                        type="search"
+                        placeholder="Cari judul, isi, atau penulis"
                         aria-label="Cari pertanyaan forum"
-                        class="w-full bg-surface-elevated pl-8 pr-3 py-2 rounded-input border border-border text-xs text-text-primary placeholder:text-text-muted focus:border-brand-primary outline-none"
+                        class="admin-search-input"
                     />
                 </form>
 
-                <div class="flex items-center gap-3 w-full sm:w-auto">
-                    <select
-                        v-model="statusFilter"
-                        aria-label="Filter status pertanyaan"
-                        class="bg-surface-elevated border border-border text-xs rounded-input px-3 py-2 text-text-primary focus:border-brand-primary outline-none"
-                    >
+                <div class="admin-toolbar-group">
+                    <select v-model="statusFilter" aria-label="Filter status pertanyaan" class="admin-field">
                         <option value="">Semua Status Pertanyaan</option>
                         <option value="resolved">Terselesaikan (Ada Jawaban Terbaik)</option>
                         <option value="unresolved">Terbuka / Belum Terjawab</option>
                     </select>
+
                 </div>
             </div>
 
@@ -165,10 +178,10 @@ const formatDate = (dateStr: string) => {
                         <div class="space-y-1 flex-1">
                             <div class="flex items-center gap-2 flex-wrap text-xs">
                                 <span
-                                    class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold"
+                                    class="px-2 py-0.5 rounded-badge text-[11px] font-semibold border"
                                     :class="question.is_resolved ? 'bg-brand-primary/15 text-brand-primary-light border border-brand-primary/30' : 'bg-amber-400/15 text-warning-link border border-amber-400/30'"
                                 >
-                                    {{ question.is_resolved ? '✓ Selesai' : '⏳ Terbuka' }}
+                                    {{ question.is_resolved ? 'Selesai' : 'Terbuka' }}
                                 </span>
                                 <span class="text-text-muted">
                                     Pelajaran: <strong class="text-text-primary">{{ question.lesson?.title || 'Pelajaran' }}</strong>
@@ -191,25 +204,27 @@ const formatDate = (dateStr: string) => {
 
                         <!-- Aksi Pertanyaan -->
                         <div class="flex items-center gap-2 shrink-0">
-                            <button
+                            <AppButton
                                 type="button"
+                                variant="secondary"
+                                size="sm"
+                                :aria-expanded="expandedQuestionIds.includes(question.id)"
                                 @click="toggleExpand(question.id)"
-                                class="px-2.5 py-1 text-xs font-mono rounded bg-surface-elevated hover:bg-surface-high border border-border text-brand-tertiary-light"
                             >
-                                {{ expandedQuestionIds.includes(question.id) ? 'Tutup Jawaban' : `Lihat Jawaban (${question.answers_count})` }}
-                            </button>
-                            <button
+                                {{ expandedQuestionIds.includes(question.id) ? 'Tutup jawaban' : `Lihat ${question.answers_count} jawaban` }}
+                            </AppButton>
+                            <AppButton
                                 type="button"
-                                @click="deleteQuestion(question)"
-                                class="px-2.5 py-1 text-xs font-semibold rounded bg-brand-danger/10 hover:bg-brand-danger/20 text-brand-danger-light border border-brand-danger/30 inline-flex items-center gap-1"
-                                title="Hapus Pertanyaan Beserta Jawaban"
+                                variant="danger"
+                                size="sm"
                                 aria-label="Hapus pertanyaan beserta jawaban"
+                                @click="deleteQuestion(question)"
                             >
-                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                 </svg>
-                                <span>Hapus Pertanyaan</span>
-                            </button>
+                                <span>Hapus</span>
+                            </AppButton>
                         </div>
                     </div>
 
@@ -218,8 +233,8 @@ const formatDate = (dateStr: string) => {
                         v-if="expandedQuestionIds.includes(question.id)"
                         class="pt-3 border-t border-border space-y-3 bg-surface-elevated/40 p-4 rounded-card"
                     >
-                        <h4 class="text-xs font-mono uppercase tracking-wider text-text-muted">
-                            Daftar Jawaban ({{ question.answers?.length ?? 0 }})
+                        <h4 class="text-xs font-semibold text-text-muted">
+                            Jawaban ({{ question.answers?.length ?? 0 }})
                         </h4>
 
                         <div v-if="question.answers && question.answers.length > 0" class="space-y-3">
@@ -238,9 +253,9 @@ const formatDate = (dateStr: string) => {
                                         <span class="text-text-dim">{{ formatDate(ans.created_at) }}</span>
                                         <span
                                             v-if="ans.is_best_answer"
-                                            class="px-1.5 py-0.5 rounded text-[10px] bg-brand-primary/15 text-brand-primary-light font-mono font-bold border border-brand-primary/30"
+                                            class="px-2 py-0.5 rounded-badge text-[11px] bg-brand-primary/15 text-brand-primary-light font-mono font-bold border border-brand-primary/30"
                                         >
-                                            ★ Jawaban Terbaik
+                                            Jawaban terbaik
                                         </span>
                                     </div>
                                     <p class="text-text-primary leading-relaxed whitespace-pre-line">{{ ans.body }}</p>
@@ -252,8 +267,9 @@ const formatDate = (dateStr: string) => {
                                 <button
                                     type="button"
                                     @click="deleteAnswer(ans)"
-                                    class="admin-icon-btn shrink-0"
-                                    title="Hapus Jawaban"
+                                    class="admin-icon-btn shrink-0 hover:!text-brand-danger-light"
+                                    title="Hapus jawaban"
+                                    aria-label="Hapus jawaban"
                                 >
                                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -271,29 +287,20 @@ const formatDate = (dateStr: string) => {
                     Tidak ada pertanyaan forum yang cocok.
                 </div>
 
-                <!-- Navigasi halaman: paginate(15), tanpa ini pertanyaan lama tak terjangkau -->
-                <div
-                    v-if="questions.last_page > 1"
-                    class="flex items-center justify-between gap-3 px-4 py-3 border border-border rounded-card bg-surface-card text-xs text-text-muted"
-                >
-                    <span>Halaman {{ questions.current_page }} dari {{ questions.last_page }}</span>
-                    <div class="flex items-center gap-2">
-                        <button
-                            v-for="(link, i) in questions.links"
-                            :key="i"
-                            type="button"
-                            :disabled="!link.url"
-                            @click="link.url && router.get(link.url, {}, { preserveState: true, preserveScroll: true })"
-                            class="min-w-9 min-h-9 px-2 rounded-button border font-mono disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
-                            :class="link.active ? 'bg-brand-primary text-white border-brand-primary' : 'bg-surface-elevated border-border hover:bg-surface-high'"
-                            :aria-label="`Halaman ${link.label}`"
-                            :aria-current="link.active ? 'page' : undefined"
-                        >
-                            <span v-html="link.label" />
-                        </button>
-                    </div>
-                </div>
             </div>
+
+            <AppPagination :paginator="questions" />
         </div>
+
+        <AppConfirmDialog
+            :show="pendingDelete !== null"
+            :title="pendingDelete?.kind === 'answer' ? 'Hapus jawaban ini?' : 'Hapus pertanyaan ini?'"
+            :message="pendingDelete?.kind === 'answer'
+                ? 'Jawaban akan dihapus permanen beserta seluruh upvote-nya.'
+                : `Pertanyaan “${pendingDelete?.kind === 'question' ? pendingDelete.item.title : ''}” akan dihapus permanen beserta seluruh jawaban dan upvote di dalamnya.`"
+            :confirm-label="pendingDelete?.kind === 'answer' ? 'Hapus jawaban' : 'Hapus pertanyaan'"
+            @confirm="confirmDelete"
+            @cancel="pendingDelete = null"
+        />
     </AdminLayout>
 </template>

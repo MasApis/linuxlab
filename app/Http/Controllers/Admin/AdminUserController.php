@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\TerminalService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -58,7 +59,7 @@ class AdminUserController extends Controller
      * Memperbarui status keaktifan atau peran pengguna (FR-ADMIN-04).
      * Administrator tidak dapat menonaktifkan atau mengubah peran akunnya sendiri.
      */
-    public function update(Request $request, User $user): RedirectResponse
+    public function update(Request $request, User $user, TerminalService $terminalService): RedirectResponse
     {
         $currentAdmin = $request->user();
 
@@ -82,6 +83,14 @@ class AdminUserController extends Controller
 
         // role/is_active di luar $fillable (anti mass-assignment) → tulis eksplisit
         $user->forceFill($validated)->save();
+
+        // Nonaktifkan = cabut resource yang sedang berjalan, bukan hanya blokir login.
+        // Container dihancurkan agar tidak hidup sampai TTL habis (SEC-TERM-06).
+        if (! $user->is_active) {
+            foreach ($user->terminalSessions()->where('status', 'active')->get() as $session) {
+                $terminalService->destroySession($session, 'terminated');
+            }
+        }
 
         $actionText = isset($validated['is_active'])
             ? ($user->is_active ? 'diaktifkan' : 'dinonaktifkan')

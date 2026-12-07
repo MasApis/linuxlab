@@ -4,6 +4,7 @@ import { Head, useForm, router } from '@inertiajs/vue3';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 import AppCard from '@/Components/AppCard.vue';
 import AppButton from '@/Components/AppButton.vue';
+import AppConfirmDialog from '@/Components/AppConfirmDialog.vue';
 import BadgeIcon from '@/Components/BadgeIcon.vue';
 
 interface BadgeItem {
@@ -95,10 +96,20 @@ const submitBadge = () => {
     }
 };
 
+const badgeToDelete = ref<BadgeItem | null>(null);
+
 const deleteBadge = (badge: BadgeItem) => {
-    if (confirm(`Apakah Anda yakin ingin menghapus lencana "${badge.name}"? Lencana yang sudah diraih pengguna akan dihapus.`)) {
-        router.delete(`/admin/badges/${badge.id}`);
-    }
+    badgeToDelete.value = badge;
+};
+
+const confirmDeleteBadge = () => {
+    if (!badgeToDelete.value) return;
+
+    const target = badgeToDelete.value;
+    router.delete(`/admin/badges/${target.id}`, {
+        preserveScroll: true,
+        onFinish: () => (badgeToDelete.value = null),
+    });
 };
 </script>
 
@@ -119,20 +130,21 @@ const deleteBadge = (badge: BadgeItem) => {
                         </h1>
                     </div>
                     <p class="text-sm text-text-muted">
-                        Kelola pencapaian, kriteria otomatisasi, dan ikon lencana penghargaan belajar (FR-ADMIN-02).
+                        Kelola pencapaian, kriteria otomatisasi, dan ikon lencana penghargaan belajar.
                     </p>
                 </div>
 
-                <button
+                <AppButton
                     type="button"
+                    variant="primary"
+                    size="md"
                     @click="openCreateModal"
-                    class="px-4 py-2.5 text-sm font-semibold rounded-button bg-brand-primary text-white hover:bg-brand-primary-hover transition-colors shadow-sm inline-flex items-center gap-2"
                 >
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                     </svg>
-                    <span>+ Buat Lencana Baru</span>
-                </button>
+                    <span>Tambah lencana</span>
+                </AppButton>
             </div>
 
             <!-- Tabel Lencana -->
@@ -184,7 +196,8 @@ const deleteBadge = (badge: BadgeItem) => {
                                             type="button"
                                             @click="openEditModal(badge)"
                                             class="admin-icon-btn"
-                                            title="Ubah Lencana"
+                                            title="Ubah lencana"
+                                            aria-label="Ubah lencana"
                                         >
                                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -193,8 +206,9 @@ const deleteBadge = (badge: BadgeItem) => {
                                         <button
                                             type="button"
                                             @click="deleteBadge(badge)"
-                                            class="admin-icon-btn"
-                                            title="Hapus Lencana"
+                                            class="admin-icon-btn hover:!text-brand-danger-light"
+                                            title="Hapus lencana"
+                                            aria-label="Hapus lencana"
                                         >
                                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -205,7 +219,7 @@ const deleteBadge = (badge: BadgeItem) => {
                             </tr>
                             <tr v-if="badges.length === 0">
                                 <td colspan="6" class="py-8 text-center text-xs text-text-muted">
-                                    Belum ada lencana yang dibuat.
+                                    Belum ada lencana. Klik tombol "Tambah lencana" untuk membuat lencana pertama.
                                 </td>
                             </tr>
                         </tbody>
@@ -214,13 +228,13 @@ const deleteBadge = (badge: BadgeItem) => {
             </AppCard>
 
             <!-- Modal: Tambah / Ubah Lencana -->
-            <div v-if="isModalOpen" class="fixed inset-0 z-50 overflow-hidden flex items-center justify-center p-4" role="dialog" aria-modal="true">
+            <div v-if="isModalOpen" class="fixed inset-0 z-50 overflow-hidden flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="badge-modal-title">
                 <div class="fixed inset-0 bg-black/75 backdrop-blur-xs" @click="closeModal"></div>
 
                 <div class="relative w-full max-w-xl bg-surface-card border border-border rounded-card shadow-2xl p-6 z-10 space-y-4 max-h-[90vh] overflow-y-auto">
                     <div class="flex items-center justify-between border-b border-border pb-3">
-                        <h3 class="text-lg font-bold text-text-primary">
-                            {{ editingBadge ? 'Ubah Lencana' : 'Tambah Lencana Baru' }}
+                        <h3 id="badge-modal-title" class="text-lg font-bold text-text-primary">
+                            {{ editingBadge ? 'Ubah lencana' : 'Tambah lencana' }}
                         </h3>
                         <button
                             type="button"
@@ -318,25 +332,30 @@ const deleteBadge = (badge: BadgeItem) => {
                         </div>
 
                         <div class="flex items-center justify-end gap-3 pt-4 border-t border-border">
-                            <button
-                                type="button"
-                                @click="closeModal"
-                                class="px-4 py-2 text-xs font-semibold rounded-button bg-surface-elevated text-text-muted hover:text-text-primary border border-border"
-                            >
+                            <AppButton type="button" variant="secondary" size="sm" @click="closeModal">
                                 Batal
-                            </button>
+                            </AppButton>
                             <AppButton
                                 type="submit"
                                 variant="primary"
                                 size="sm"
                                 :loading="badgeForm.processing"
                             >
-                                {{ editingBadge ? 'Perbarui Lencana' : 'Simpan Lencana' }}
+                                {{ editingBadge ? 'Simpan perubahan' : 'Simpan lencana' }}
                             </AppButton>
                         </div>
                     </form>
                 </div>
             </div>
         </div>
+
+        <AppConfirmDialog
+            :show="badgeToDelete !== null"
+            title="Hapus lencana ini?"
+            :message="`Lencana “${badgeToDelete?.name ?? ''}” akan dihapus, termasuk dari daftar pencapaian siswa yang sudah meraihnya.`"
+            confirm-label="Hapus lencana"
+            @confirm="confirmDeleteBadge"
+            @cancel="badgeToDelete = null"
+        />
     </AdminLayout>
 </template>

@@ -22,6 +22,7 @@ class AuthenticatedSessionController extends Controller
             'canResetPassword' => Route::has('password.request'),
             'status' => session('status'),
             'success' => session('success'),
+            'error' => session('error'),
         ]);
     }
 

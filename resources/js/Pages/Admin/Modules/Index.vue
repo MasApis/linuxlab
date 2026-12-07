@@ -4,6 +4,7 @@ import { Head, Link, useForm, router } from '@inertiajs/vue3';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 import AppCard from '@/Components/AppCard.vue';
 import AppButton from '@/Components/AppButton.vue';
+import AppConfirmDialog from '@/Components/AppConfirmDialog.vue';
 
 interface ModuleItem {
     id: number;
@@ -92,9 +93,19 @@ const submitForm = () => {
 };
 
 const deleteModule = (mod: ModuleItem) => {
-    if (confirm(`Apakah Anda yakin ingin menghapus modul "${mod.title}"? Seluruh pelajaran, latihan, dan hint di dalamnya akan ikut terhapus.`)) {
-        router.delete(`/admin/modules/${mod.slug}`);
-    }
+    moduleToDelete.value = mod;
+};
+
+const moduleToDelete = ref<ModuleItem | null>(null);
+
+const confirmDeleteModule = () => {
+    if (!moduleToDelete.value) return;
+
+    const target = moduleToDelete.value;
+    router.delete(`/admin/modules/${target.slug}`, {
+        preserveScroll: true,
+        onFinish: () => (moduleToDelete.value = null),
+    });
 };
 </script>
 
@@ -115,30 +126,34 @@ const deleteModule = (mod: ModuleItem) => {
                         </h1>
                     </div>
                     <p class="text-sm text-text-muted">
-                        Kelola kurikulum tingkat tema besar pembelajaran LinuxLab (FR-ADMIN-01).
+                        Kelola kurikulum tingkat tema besar pembelajaran LinuxLab.
                     </p>
                 </div>
 
-                <div class="flex items-center gap-3">
-                    <select
-                        v-model="sortBy"
-                        aria-label="Urutkan modul"
-                        class="bg-surface-elevated border border-border text-xs rounded-input px-3 py-2 text-text-primary focus:border-brand-primary outline-none font-medium"
-                    >
+                <AppButton
+                    type="button"
+                    variant="primary"
+                    size="md"
+                    @click="openCreateModal"
+                >
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                    </svg>
+                    <span>Tambah modul</span>
+                </AppButton>
+            </div>
+
+            <!-- Toolbar Filter -->
+            <div class="admin-toolbar">
+                <p class="text-xs text-text-muted">
+                    {{ displayedModules.length }} modul dalam kurikulum
+                </p>
+
+                <div class="admin-toolbar-group">
+                    <select v-model="sortBy" aria-label="Urutkan modul" class="admin-field">
                         <option value="order">Urutan: Kurikulum (#Order)</option>
                         <option value="latest">Urutan: Terbaru Ditambahkan</option>
                     </select>
-
-                    <button
-                        type="button"
-                        @click="openCreateModal"
-                        class="px-4 py-2.5 text-sm font-semibold rounded-button bg-brand-primary text-white hover:bg-brand-primary-hover transition-colors shadow-sm inline-flex items-center gap-2"
-                    >
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                        </svg>
-                        <span>+ Tambah Modul Baru</span>
-                    </button>
                 </div>
             </div>
 
@@ -173,7 +188,7 @@ const deleteModule = (mod: ModuleItem) => {
                                 </td>
                                 <td class="py-3.5 px-4">
                                     <span
-                                        class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-mono font-semibold"
+                                        class="inline-flex items-center px-2 py-0.5 rounded-badge text-[11px] font-semibold border"
                                         :class="mod.is_published ? 'bg-brand-primary/10 text-brand-primary-light border border-brand-primary/30' : 'bg-surface-elevated text-text-dim border border-border'"
                                     >
                                         {{ mod.is_published ? 'Diterbitkan' : 'Draf' }}
@@ -183,16 +198,16 @@ const deleteModule = (mod: ModuleItem) => {
                                     <div class="flex items-center justify-end gap-2">
                                         <Link
                                             :href="`/admin/lessons?module_id=${mod.id}`"
-                                            class="px-2.5 py-1 text-xs font-mono rounded bg-surface-elevated hover:bg-surface-high text-brand-tertiary-light border border-border"
-                                            title="Kelola Pelajaran"
+                                            class="px-3 min-h-9 inline-flex items-center text-xs rounded-button bg-surface-elevated hover:bg-surface-high text-brand-tertiary-light border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
                                         >
-                                            Pelajaran →
+                                            Pelajaran
                                         </Link>
                                         <button
                                             type="button"
                                             @click="openEditModal(mod)"
                                             class="admin-icon-btn"
-                                            title="Ubah Modul"
+                                            title="Ubah modul"
+                                            aria-label="Ubah modul"
                                         >
                                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -201,8 +216,9 @@ const deleteModule = (mod: ModuleItem) => {
                                         <button
                                             type="button"
                                             @click="deleteModule(mod)"
-                                            class="admin-icon-btn"
-                                            title="Hapus Modul"
+                                            class="admin-icon-btn hover:!text-brand-danger-light"
+                                            title="Hapus modul"
+                                            aria-label="Hapus modul"
                                         >
                                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -213,7 +229,7 @@ const deleteModule = (mod: ModuleItem) => {
                             </tr>
                             <tr v-if="modules.length === 0">
                                 <td colspan="6" class="py-8 text-center text-xs text-text-muted">
-                                    Belum ada modul. Klik tombol "+ Tambah Modul Baru" untuk membuat modul pembelajaran pertama.
+                                    Belum ada modul. Klik tombol "Tambah modul" untuk membuat modul pembelajaran pertama.
                                 </td>
                             </tr>
                         </tbody>
@@ -222,13 +238,13 @@ const deleteModule = (mod: ModuleItem) => {
             </AppCard>
 
             <!-- Modal Slide-over: Tambah / Ubah Modul -->
-            <div v-if="isModalOpen" class="fixed inset-0 z-50 overflow-hidden flex items-center justify-center p-4" role="dialog" aria-modal="true">
+            <div v-if="isModalOpen" class="fixed inset-0 z-50 overflow-hidden flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="module-modal-title">
                 <div class="fixed inset-0 bg-black/70 backdrop-blur-xs" @click="closeModal"></div>
 
                 <div class="relative w-full max-w-xl bg-surface-card border border-border rounded-card shadow-2xl p-6 z-10 space-y-5">
                     <div class="flex items-center justify-between border-b border-border pb-4">
-                        <h3 class="text-lg font-bold text-text-primary">
-                            {{ editingModule ? 'Ubah Modul' : 'Tambah Modul Baru' }}
+                        <h3 id="module-modal-title" class="text-lg font-bold text-text-primary">
+                            {{ editingModule ? 'Ubah modul' : 'Tambah modul' }}
                         </h3>
                         <button
                             type="button"
@@ -306,25 +322,30 @@ const deleteModule = (mod: ModuleItem) => {
                         </div>
 
                         <div class="flex items-center justify-end gap-3 pt-4 border-t border-border">
-                            <button
-                                type="button"
-                                @click="closeModal"
-                                class="px-4 py-2 text-xs font-semibold rounded-button bg-surface-elevated text-text-muted hover:text-text-primary border border-border"
-                            >
+                            <AppButton type="button" variant="secondary" size="sm" @click="closeModal">
                                 Batal
-                            </button>
+                            </AppButton>
                             <AppButton
                                 type="submit"
                                 variant="primary"
                                 size="sm"
                                 :loading="form.processing"
                             >
-                                {{ editingModule ? 'Perbarui Modul' : 'Simpan Modul' }}
+                                {{ editingModule ? 'Simpan perubahan' : 'Simpan modul' }}
                             </AppButton>
                         </div>
                     </form>
                 </div>
             </div>
         </div>
+
+        <AppConfirmDialog
+            :show="moduleToDelete !== null"
+            title="Hapus modul ini?"
+            :message="`Modul “${moduleToDelete?.title ?? ''}” akan dihapus permanen beserta seluruh pelajaran, latihan, dan hint di dalamnya.`"
+            confirm-label="Hapus modul"
+            @confirm="confirmDeleteModule"
+            @cancel="moduleToDelete = null"
+        />
     </AdminLayout>
 </template>

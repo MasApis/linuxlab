@@ -4,6 +4,7 @@ import { Head, Link, useForm, router } from '@inertiajs/vue3';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 import AppCard from '@/Components/AppCard.vue';
 import AppButton from '@/Components/AppButton.vue';
+import AppConfirmDialog from '@/Components/AppConfirmDialog.vue';
 
 interface ModuleOption {
     id: number;
@@ -118,10 +119,20 @@ const submitForm = () => {
     }
 };
 
+const lessonToDelete = ref<LessonItem | null>(null);
+
 const deleteLesson = (lesson: LessonItem) => {
-    if (confirm(`Apakah Anda yakin ingin menghapus pelajaran "${lesson.title}"? Seluruh latihan dan hint di dalamnya akan ikut terhapus.`)) {
-        router.delete(`/admin/lessons/${lesson.slug}`);
-    }
+    lessonToDelete.value = lesson;
+};
+
+const confirmDeleteLesson = () => {
+    if (!lessonToDelete.value) return;
+
+    const target = lessonToDelete.value;
+    router.delete(`/admin/lessons/${target.slug}`, {
+        preserveScroll: true,
+        onFinish: () => (lessonToDelete.value = null),
+    });
 };
 </script>
 
@@ -142,41 +153,41 @@ const deleteLesson = (lesson: LessonItem) => {
                         </h1>
                     </div>
                     <p class="text-sm text-text-muted">
-                        Kelola unit materi, contoh perintah, dan cheat sheet pada setiap modul (FR-ADMIN-01).
+                        Kelola unit materi, contoh perintah, dan cheat sheet pada setiap modul.
                     </p>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-3">
-                    <select
-                        v-model="filterModuleId"
-                        aria-label="Filter modul induk"
-                        class="bg-surface-elevated border border-border text-xs rounded-input px-3 py-2 text-text-primary focus:border-brand-primary outline-none"
-                    >
+                <AppButton
+                    type="button"
+                    variant="primary"
+                    size="md"
+                    @click="openCreateModal"
+                >
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                    </svg>
+                    <span>Tambah pelajaran</span>
+                </AppButton>
+            </div>
+
+            <!-- Toolbar Filter -->
+            <div class="admin-toolbar">
+                <p class="text-xs text-text-muted">
+                    {{ displayedLessons.length }} pelajaran ditampilkan
+                </p>
+
+                <div class="admin-toolbar-group">
+                    <select v-model="filterModuleId" aria-label="Filter modul induk" class="admin-field">
                         <option value="">Semua Modul Induk</option>
                         <option v-for="m in modules" :key="m.id" :value="m.id">
                             {{ m.title }}
                         </option>
                     </select>
 
-                    <select
-                        v-model="sortBy"
-                        aria-label="Urutkan pelajaran"
-                        class="bg-surface-elevated border border-border text-xs rounded-input px-3 py-2 text-text-primary focus:border-brand-primary outline-none"
-                    >
+                    <select v-model="sortBy" aria-label="Urutkan pelajaran" class="admin-field">
                         <option value="order">Urutan: Kurikulum (#Order)</option>
                         <option value="latest">Urutan: Terbaru Ditambahkan</option>
                     </select>
-
-                    <button
-                        type="button"
-                        @click="openCreateModal"
-                        class="px-4 py-2.5 text-sm font-semibold rounded-button bg-brand-primary text-white hover:bg-brand-primary-hover transition-colors shadow-sm inline-flex items-center gap-2"
-                    >
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                        </svg>
-                        <span>+ Tambah Pelajaran Baru</span>
-                    </button>
                 </div>
             </div>
 
@@ -218,16 +229,16 @@ const deleteLesson = (lesson: LessonItem) => {
                                     <div class="flex items-center justify-end gap-2">
                                         <Link
                                             :href="`/admin/exercises?lesson_id=${lesson.id}`"
-                                            class="px-2.5 py-1 text-xs font-mono rounded bg-surface-elevated hover:bg-surface-high text-brand-tertiary-light border border-border"
-                                            title="Kelola Latihan"
+                                            class="px-3 min-h-9 inline-flex items-center text-xs rounded-button bg-surface-elevated hover:bg-surface-high text-brand-tertiary-light border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
                                         >
-                                            Latihan →
+                                            Latihan
                                         </Link>
                                         <button
                                             type="button"
                                             @click="openEditModal(lesson)"
                                             class="admin-icon-btn"
-                                            title="Ubah Pelajaran"
+                                            title="Ubah pelajaran"
+                                            aria-label="Ubah pelajaran"
                                         >
                                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -236,8 +247,9 @@ const deleteLesson = (lesson: LessonItem) => {
                                         <button
                                             type="button"
                                             @click="deleteLesson(lesson)"
-                                            class="admin-icon-btn"
-                                            title="Hapus Pelajaran"
+                                            class="admin-icon-btn hover:!text-brand-danger-light"
+                                            title="Hapus pelajaran"
+                                            aria-label="Hapus pelajaran"
                                         >
                                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -248,7 +260,7 @@ const deleteLesson = (lesson: LessonItem) => {
                             </tr>
                             <tr v-if="lessons.length === 0">
                                 <td colspan="6" class="py-8 text-center text-xs text-text-muted">
-                                    Belum ada pelajaran pada modul ini. Klik "+ Tambah Pelajaran Baru" untuk menambahkan materi.
+                                    Belum ada pelajaran pada modul ini. Klik tombol "Tambah pelajaran" untuk menambahkan materi.
                                 </td>
                             </tr>
                         </tbody>
@@ -257,18 +269,20 @@ const deleteLesson = (lesson: LessonItem) => {
             </AppCard>
 
             <!-- Modal Slide-over: Tambah / Ubah Pelajaran -->
-            <div v-if="isModalOpen" class="fixed inset-0 z-50 overflow-hidden flex items-center justify-center p-4" role="dialog" aria-modal="true">
+            <div v-if="isModalOpen" class="fixed inset-0 z-50 overflow-hidden flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="lesson-modal-title">
                 <div class="fixed inset-0 bg-black/70 backdrop-blur-xs" @click="closeModal"></div>
 
                 <div class="relative w-full max-w-2xl bg-surface-card border border-border rounded-card shadow-2xl p-6 z-10 space-y-4 max-h-[90vh] overflow-y-auto">
                     <div class="flex items-center justify-between border-b border-border pb-3">
-                        <h3 class="text-lg font-bold text-text-primary">
-                            {{ editingLesson ? 'Ubah Pelajaran' : 'Tambah Pelajaran Baru' }}
+                        <h3 id="lesson-modal-title" class="text-lg font-bold text-text-primary">
+                            {{ editingLesson ? 'Ubah pelajaran' : 'Tambah pelajaran' }}
                         </h3>
                         <button
                             type="button"
                             @click="closeModal"
                             class="admin-icon-btn"
+                            title="Tutup"
+                            aria-label="Tutup formulir pelajaran"
                         >
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -368,25 +382,30 @@ const deleteLesson = (lesson: LessonItem) => {
                         </div>
 
                         <div class="flex items-center justify-end gap-3 pt-4 border-t border-border">
-                            <button
-                                type="button"
-                                @click="closeModal"
-                                class="px-4 py-2 text-xs font-semibold rounded-button bg-surface-elevated text-text-muted hover:text-text-primary border border-border"
-                            >
+                            <AppButton type="button" variant="secondary" size="sm" @click="closeModal">
                                 Batal
-                            </button>
+                            </AppButton>
                             <AppButton
                                 type="submit"
                                 variant="primary"
                                 size="sm"
                                 :loading="form.processing"
                             >
-                                {{ editingLesson ? 'Perbarui Pelajaran' : 'Simpan Pelajaran' }}
+                                {{ editingLesson ? 'Simpan perubahan' : 'Simpan pelajaran' }}
                             </AppButton>
                         </div>
                     </form>
                 </div>
             </div>
         </div>
+
+        <AppConfirmDialog
+            :show="lessonToDelete !== null"
+            title="Hapus pelajaran ini?"
+            :message="`Pelajaran “${lessonToDelete?.title ?? ''}” akan dihapus permanen beserta seluruh latihan dan hint di dalamnya.`"
+            confirm-label="Hapus pelajaran"
+            @confirm="confirmDeleteLesson"
+            @cancel="lessonToDelete = null"
+        />
     </AdminLayout>
 </template>

@@ -10,6 +10,7 @@ const props = defineProps<{
     canResetPassword?: boolean;
     status?: string;
     success?: string;
+    error?: string;
 }>();
 
 const form = useForm({
@@ -49,6 +50,17 @@ const submit = () => {
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
             </svg>
             <span>{{ success || status }}</span>
+        </div>
+
+        <!-- Akun dinonaktifkan administrator -->
+        <div
+            v-if="error"
+            class="mb-4 p-3 rounded-button bg-brand-danger/10 border border-brand-danger/30 text-brand-danger-light text-xs sm:text-sm flex items-start gap-2"
+        >
+            <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+            </svg>
+            <span class="leading-relaxed">{{ error }}</span>
         </div>
 
         <!-- Formulir Masuk -->

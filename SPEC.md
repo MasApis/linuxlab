@@ -300,6 +300,9 @@ Administrator dapat menghapus pertanyaan atau jawaban yang tidak pantas. Penghap
 
 **FR-ADMIN-04 — Kelola Pengguna**
 Administrator melihat daftar pengguna dan dapat menonaktifkan akun (akun nonaktif tidak dapat login). Administrator **tidak dapat** menonaktifkan atau mengubah peran akunnya sendiri melalui panel ini.
+- AC: status `is_active` diperiksa pada setiap permintaan, bukan hanya saat login. Pengguna yang dinonaktifkan langsung dikeluarkan dari sesi loginnya dan diarahkan ke halaman login dengan pesan bahwa akunnya dinonaktifkan.
+- AC: saat dinonaktifkan, sesi terminal aktif pengguna diakhiri dan container-nya dihancurkan; koneksi terminal yang masih terbuka diputus paling lambat pada pemeriksaan ulang berkala gateway.
+- AC: data pengguna (progres, percobaan, lencana, sertifikat, konten forum) **tidak dihapus** dan utuh setelah akun diaktifkan kembali.
 
 **FR-ADMIN-05 — Ringkasan Statistik**
 Dashboard admin menampilkan ringkasan: jumlah pengguna terdaftar, jumlah modul/pelajaran/latihan, dan jumlah pertanyaan forum. Statistik bersifat tampilan dari data yang ada — tidak ada data statistik yang dibuat manual.
@@ -717,6 +720,7 @@ Fitur berikut **tidak** dibuat pada v1 dan tidak boleh ditambahkan tanpa menguba
 | D-11 | Leaderboard bersifat publik dan sepanjang waktu; peringkat dihitung dari skor terbaik per latihan (FR-LEAD-02), tanpa tabel peringkat tersendiri, tanpa akun admin, dan tanpa menampilkan email. |
 | D-12 | Sertifikat diterbitkan otomatis dan gratis tepat satu kali per pengguna setelah seluruh modul yang diterbitkan selesai (FR-CERT-01 s.d. 02), disimpan pada tabel `certificates` — sehingga skema implementasi berjumlah **15 tabel**, memperluas 14 tabel pada laporan proposal. Laporan proposal tidak otomatis berubah; penyesuaian laporan adalah pekerjaan terpisah apabila diminta. |
 | D-13 | Penegakan keamanan hasil audit (tanpa mengubah aturan fitur): gate `is_published` di semua route forum Latihan/check/hint/store-sesi, throttle pembuatan sesi & penilaian, transaksi+kunci baris user saat pembuatan sesi, destroy container sebelum hapus akun, validasi `exercise_id` (exists + published), dan secret bersama gateway `TERMINAL_GATEWAY_SECRET`. |
+| D-14 | Penonaktifan akun bersifat pencabutan akses, bukan sekadar blokir login: sesi login dicabut pada permintaan berikutnya, sesi terminal aktif diakhiri beserta container-nya, dan gateway memeriksa ulang token sesi secara berkala selama koneksi terbuka. Data pengguna tidak dihapus. |
 
 ### 18.2 Hal Terbuka (memerlukan keputusan pemilik proyek sebelum fase terkait dimulai)
 
@@ -737,7 +741,8 @@ Fitur berikut **tidak** dibuat pada v1 dan tidak boleh ditambahkan tanpa menguba
 | 1.2 | 3 November 2026 | Hasil audit keamanan: penegakan **gate `is_published`** di forum/check/hint/store-sesi, **throttle** pembuatan sesi & penilaian, **transaksi + kunci baris** saat pembuatan sesi, **destroy container sebelum hapus akun**, validasi `exercise_id` (exists + published), dan **secret bersama gateway** (`TERMINAL_GATEWAY_SECRET`, Bagian 4.2). Tidak ada perubahan skema, aturan penilaian, maupun aturan fitur. |
 | 1.3 | 5 Desember 2026 | Atas keputusan pemilik proyek: **mode gelap (dark mode) antarmuka tidak termasuk v1** dan direncanakan untuk pasca-v1; ditambahkan ke daftar *out of scope* (Bagian 17). Tidak ada perubahan skema maupun aturan fitur. |
 | 1.4 | 5 Desember 2026 | Atas pernyataan pemilik proyek: **v1 dinyatakan selesai**; seluruh poin Definition of Done (Bagian 16.2) ditandai terpenuhi dan status dokumen diperbarui. Tidak ada perubahan skema maupun aturan fitur. |
+| 1.5 | 8 Desember 2026 | Atas keputusan pemilik proyek: **penonaktifan akun oleh administrator berlaku sebagai pencabutan akses**. Ditambahkan AC pada FR-ADMIN-04 (status diperiksa setiap permintaan, sesi terminal aktif diakhiri beserta container, data pengguna tetap utuh), D-14, dan pemeriksaan ulang token sesi berkala di gateway terminal (`TERMINAL_RECHECK_INTERVAL_MS`, bawaan 60 detik). Tidak ada perubahan skema, aturan penilaian, maupun aturan fitur lain. |
 
 ---
 
-*Akhir dari SPEC.md — LinuxLab v1.4. Perubahan terhadap dokumen ini dilakukan dengan menaikkan nomor versi dan mencatat perubahan pada Bagian 18.*
+*Akhir dari SPEC.md — LinuxLab v1.5. Perubahan terhadap dokumen ini dilakukan dengan menaikkan nomor versi dan mencatat perubahan pada Bagian 18.*

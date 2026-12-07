@@ -3,6 +3,9 @@ import { ref, watch } from 'vue';
 import { Head, router } from '@inertiajs/vue3';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 import AppCard from '@/Components/AppCard.vue';
+import AppButton from '@/Components/AppButton.vue';
+import AppPagination from '@/Components/AppPagination.vue';
+import AppConfirmDialog from '@/Components/AppConfirmDialog.vue';
 
 interface UserItem {
     id: number;
@@ -57,22 +60,25 @@ watch([roleFilter, statusFilter], () => {
     applyFilters();
 });
 
+// Akun sendiri tidak pernah masuk sini: tombolnya diganti keterangan.
+const pendingToggle = ref<UserItem | null>(null);
+
 const toggleUserStatus = (user: UserItem) => {
-    if (user.id === props.currentAdminId) {
-        alert('Anda tidak dapat menonaktifkan akun Anda sendiri (FR-ADMIN-04).');
-        return;
-    }
+    if (user.id === props.currentAdminId) return;
 
-    const nextState = !user.is_active;
-    const actionText = nextState ? 'mengaktifkan' : 'menonaktifkan';
+    pendingToggle.value = user;
+};
 
-    if (confirm(`Apakah Anda yakin ingin ${actionText} akun "${user.name}" (@${user.username})?`)) {
-        router.patch(`/admin/users/${user.id}`, {
-            is_active: nextState,
-        }, {
-            preserveScroll: true,
-        });
-    }
+const confirmToggleUserStatus = () => {
+    if (!pendingToggle.value) return;
+
+    const target = pendingToggle.value;
+    router.patch(`/admin/users/${target.id}`, {
+        is_active: !target.is_active,
+    }, {
+        preserveScroll: true,
+        onFinish: () => (pendingToggle.value = null),
+    });
 };
 
 const formatDate = (dateStr: string) => {
@@ -103,33 +109,33 @@ const formatDate = (dateStr: string) => {
                         </h1>
                     </div>
                     <p class="text-sm text-text-muted">
-                        Kelola akun pengguna terdaftar, pantau keaktifan belajar, dan atur status akses login (FR-ADMIN-04).
+                        Kelola akun pengguna terdaftar, pantau keaktifan belajar, dan atur status akses login.
                     </p>
                 </div>
             </div>
 
             <!-- Toolbar Pencarian & Filter -->
-            <div class="bg-surface-card rounded-card border border-border p-4 flex flex-col sm:flex-row gap-3 items-center justify-between">
-                <form @submit.prevent="applyFilters" class="relative w-full sm:w-80">
-                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-text-dim pointer-events-none">
+            <div class="admin-toolbar">
+                <form @submit.prevent="applyFilters" class="admin-search">
+                    <span class="admin-search-icon">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                         </svg>
                     </span>
                     <input
                         v-model="searchInput"
-                        type="text"
-                        placeholder="Cari nama, username, atau email..."
+                        type="search"
+                        placeholder="Cari nama, username, atau email"
                         aria-label="Cari pengguna"
-                        class="w-full bg-surface-elevated pl-8 pr-3 py-2 rounded-input border border-border text-xs text-text-primary placeholder:text-text-muted focus:border-brand-primary outline-none"
+                        class="admin-search-input"
                     />
                 </form>
 
-                <div class="flex items-center gap-3 w-full sm:w-auto">
+                <div class="admin-toolbar-group">
                     <select
                         v-model="roleFilter"
                         aria-label="Filter peran pengguna"
-                        class="bg-surface-elevated border border-border text-xs rounded-input px-3 py-2 text-text-primary focus:border-brand-primary outline-none"
+                        class="admin-field"
                     >
                         <option value="">Semua Peran</option>
                         <option value="user">User Biasa</option>
@@ -139,7 +145,7 @@ const formatDate = (dateStr: string) => {
                     <select
                         v-model="statusFilter"
                         aria-label="Filter status akun"
-                        class="bg-surface-elevated border border-border text-xs rounded-input px-3 py-2 text-text-primary focus:border-brand-primary outline-none"
+                        class="admin-field"
                     >
                         <option value="">Semua Status</option>
                         <option value="active">Aktif</option>
@@ -176,8 +182,8 @@ const formatDate = (dateStr: string) => {
                                         <div>
                                             <div class="font-semibold text-text-primary flex items-center gap-1.5">
                                                 <span>{{ u.name }}</span>
-                                                <span v-if="u.id === currentAdminId" class="text-[10px] px-1.5 py-0.2 rounded bg-brand-primary/10 text-brand-primary-light font-mono font-normal">
-                                                    (Anda)
+                                                <span v-if="u.id === currentAdminId" class="text-[11px] px-2 py-0.5 rounded-badge bg-brand-primary/10 text-brand-primary-light font-semibold">
+                                                    Anda
                                                 </span>
                                             </div>
                                             <div class="text-xs text-text-dim font-mono">@{{ u.username }}</div>
@@ -189,15 +195,15 @@ const formatDate = (dateStr: string) => {
                                 </td>
                                 <td class="py-3.5 px-4">
                                     <span
-                                        class="px-2 py-0.5 rounded text-[11px] font-mono uppercase font-semibold"
+                                        class="px-2 py-0.5 rounded-badge text-[11px] font-semibold"
                                         :class="u.role === 'admin' ? 'bg-warning-surface text-warning-text border border-warning-border-strong' : 'bg-surface-elevated text-text-muted border border-border'"
                                     >
-                                        {{ u.role }}
+                                        {{ u.role === 'admin' ? 'Administrator' : 'Pengguna' }}
                                     </span>
                                 </td>
                                 <td class="py-3.5 px-4">
                                     <span
-                                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono font-semibold"
+                                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded-badge text-[11px] font-semibold"
                                         :class="u.is_active ? 'bg-brand-primary/10 text-brand-primary-light border border-brand-primary/30' : 'bg-brand-danger/10 text-brand-danger-light border border-brand-danger/30'"
                                     >
                                         <span class="w-1.5 h-1.5 rounded-full" :class="u.is_active ? 'bg-brand-primary' : 'bg-brand-danger'"></span>
@@ -208,26 +214,24 @@ const formatDate = (dateStr: string) => {
                                     {{ formatDate(u.created_at) }}
                                 </td>
                                 <td class="py-3.5 px-4 text-right">
-                                    <!-- Akun sendiri: status dikunci FR-ADMIN-04, tampilkan sebagai keterangan bukan tombol mati -->
+                                    <!-- Akun sendiri: status dikunci, tampilkan sebagai keterangan bukan tombol mati -->
                                     <span
                                         v-if="u.id === currentAdminId"
                                         class="inline-block text-xs text-text-dim"
                                     >
-                                        Status akun Anda terkunci
+                                        Akun Anda
                                     </span>
 
                                     <!-- Akun pengguna lain -->
-                                    <button
+                                    <AppButton
                                         v-else
                                         type="button"
+                                        :variant="u.is_active ? 'danger' : 'primary'"
+                                        size="sm"
                                         @click="toggleUserStatus(u)"
-                                        class="px-3 py-2 min-h-9 rounded-button text-xs font-semibold font-mono transition-colors border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
-                                        :class="u.is_active
-                                            ? 'bg-brand-danger/10 hover:bg-brand-danger/20 text-brand-danger-light border-brand-danger/30'
-                                            : 'bg-brand-primary/10 hover:bg-brand-primary/20 text-brand-primary-light border-brand-primary/30'"
                                     >
                                         {{ u.is_active ? 'Nonaktifkan' : 'Aktifkan' }}
-                                    </button>
+                                    </AppButton>
                                 </td>
                             </tr>
                             <tr v-if="users.data.length === 0">
@@ -239,29 +243,20 @@ const formatDate = (dateStr: string) => {
                     </table>
                 </div>
 
-                <!-- Navigasi halaman: data dipotong 15 per halaman, tanpa ini baris ke-16 tidak terjangkau -->
-                <div
-                    v-if="users.last_page > 1"
-                    class="flex items-center justify-between gap-3 px-4 py-3 border-t border-border text-xs text-text-muted"
-                >
-                    <span>Halaman {{ users.current_page }} dari {{ users.last_page }}</span>
-                    <div class="flex items-center gap-2">
-                        <button
-                            v-for="(link, i) in users.links"
-                            :key="i"
-                            type="button"
-                            :disabled="!link.url"
-                            @click="link.url && router.get(link.url, {}, { preserveState: true, preserveScroll: true })"
-                            class="min-w-9 min-h-9 px-2 rounded-button border font-mono disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
-                            :class="link.active ? 'bg-brand-primary text-white border-brand-primary' : 'bg-surface-elevated border-border hover:bg-surface-high'"
-                            :aria-label="`Halaman ${link.label}`"
-                            :aria-current="link.active ? 'page' : undefined"
-                        >
-                            <span v-html="link.label" />
-                        </button>
-                    </div>
-                </div>
             </AppCard>
+
+            <AppPagination :paginator="users" />
         </div>
+
+        <AppConfirmDialog
+            :show="pendingToggle !== null"
+            :title="pendingToggle?.is_active ? 'Nonaktifkan akun ini?' : 'Aktifkan akun ini?'"
+            :message="pendingToggle?.is_active
+                ? `Akun “${pendingToggle?.name ?? ''}” (@${pendingToggle?.username ?? ''}) tidak akan bisa login sampai diaktifkan kembali.`
+                : `Akun “${pendingToggle?.name ?? ''}” (@${pendingToggle?.username ?? ''}) akan bisa login kembali.`"
+            :confirm-label="pendingToggle?.is_active ? 'Nonaktifkan' : 'Aktifkan'"
+            @confirm="confirmToggleUserStatus"
+            @cancel="pendingToggle = null"
+        />
     </AdminLayout>
 </template>

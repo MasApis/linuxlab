@@ -2,6 +2,7 @@
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 import AppCard from '@/Components/AppCard.vue';
+import AppButton from '@/Components/AppButton.vue';
 
 interface Stats {
     total_users: number;
@@ -92,19 +93,14 @@ const formatDate = (dateStr: string) => {
                     </p>
                 </div>
 
-                <div class="flex items-center gap-3">
-                    <Link
-                        href="/admin/exercises"
-                        class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-button bg-brand-primary text-white hover:bg-brand-primary-hover transition-colors shadow-sm"
-                    >
-                        + Buat / Kelola Latihan
-                    </Link>
-                </div>
+                <AppButton href="/admin/exercises" variant="primary" size="md" class="shrink-0">
+                    Kelola latihan
+                </AppButton>
             </div>
 
             <!-- Bento Grid Statistik (FR-ADMIN-05) -->
             <div>
-                <h2 class="text-xs font-mono uppercase tracking-wider text-text-muted mb-3">Ringkasan Statistik Sistem</h2>
+                <h2 class="text-sm font-semibold text-text-primary mb-3">Ringkasan statistik</h2>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <!-- Stat 1: Pengguna -->
                     <div class="bg-surface-card rounded-card p-5 border border-border flex items-center gap-4">
@@ -258,7 +254,7 @@ const formatDate = (dateStr: string) => {
                             <div class="space-y-1 min-w-0 flex-1">
                                 <div class="flex items-center gap-2">
                                     <span
-                                        class="text-[10px] px-1.5 py-0.5 rounded font-mono"
+                                        class="px-2 py-0.5 rounded-badge text-[11px] font-semibold border"
                                         :class="question.is_resolved ? 'bg-brand-primary/10 text-brand-primary-light border border-brand-primary/30' : 'bg-warning-surface text-warning-text border border-warning-border-strong'"
                                     >
                                         {{ question.is_resolved ? 'Selesai' : 'Terbuka' }}
@@ -311,13 +307,13 @@ const formatDate = (dateStr: string) => {
 
                             <div class="flex items-center gap-2 shrink-0">
                                 <span
-                                    class="text-[10px] px-2 py-0.5 rounded-badge uppercase font-mono font-semibold"
+                                    class="px-2 py-0.5 rounded-badge text-[11px] font-semibold border"
                                     :class="u.role === 'admin' ? 'bg-warning-surface text-warning-text border border-warning-border-strong' : 'bg-surface-elevated text-text-muted border border-border'"
                                 >
-                                    {{ u.role }}
+                                    {{ u.role === 'admin' ? 'Administrator' : 'Pengguna' }}
                                 </span>
                                 <span
-                                    class="text-[10px] px-2 py-0.5 rounded-badge uppercase font-mono font-semibold"
+                                    class="px-2 py-0.5 rounded-badge text-[11px] font-semibold border"
                                     :class="u.is_active ? 'bg-brand-primary/10 text-brand-primary-light border border-brand-primary/30' : 'bg-brand-danger/10 text-brand-danger-light border border-brand-danger/30'"
                                 >
                                     {{ u.is_active ? 'Aktif' : 'Nonaktif' }}
