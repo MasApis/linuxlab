@@ -69,6 +69,39 @@ const filteredQuestions = computed(() => {
         return true;
     });
 });
+
+const isFiltering = computed(() => searchQuery.value.trim() !== '' || activeFilter.value !== 'all');
+
+// Tiga keadaan kosong yang berbeda: tanpa pertanyaan, pencarian nihil, filter nihil.
+const emptyState = computed(() => {
+    if (searchQuery.value.trim() !== '') {
+        return {
+            title: 'Pertanyaan Tidak Ditemukan',
+            description: `Tidak ada diskusi yang cocok dengan "${searchQuery.value.trim()}". Coba kata kunci lain atau tampilkan semua diskusi.`,
+        };
+    }
+    if (activeFilter.value === 'resolved') {
+        return {
+            title: 'Belum Ada Diskusi Selesai',
+            description: 'Belum ada pertanyaan yang ditandai selesai pada pelajaran ini. Tampilkan semua diskusi untuk melihat yang masih terbuka.',
+        };
+    }
+    if (activeFilter.value === 'unresolved') {
+        return {
+            title: 'Tidak Ada Diskusi Terbuka',
+            description: 'Semua pertanyaan pada pelajaran ini sudah selesai. Tampilkan semua diskusi untuk melihatnya.',
+        };
+    }
+    return {
+        title: 'Belum Ada Diskusi Pada Pelajaran Ini',
+        description: 'Jadilah yang pertama mengajukan pertanyaan atau memulai diskusi untuk membantu proses belajar teman-teman lainnya!',
+    };
+});
+
+const resetFilters = () => {
+    searchQuery.value = '';
+    activeFilter.value = 'all';
+};
 </script>
 
 <template>
@@ -169,10 +202,11 @@ const filteredQuestions = computed(() => {
                     <form @submit.prevent="submitQuestion" class="space-y-4">
                         <!-- Judul Pertanyaan -->
                         <div>
-                            <label class="block text-xs font-semibold text-text-muted uppercase tracking-wider mb-1.5">
+                            <label for="question-title" class="block text-xs font-semibold text-text-muted uppercase tracking-wider mb-1.5">
                                 Judul Pertanyaan <span class="text-brand-danger dark:text-brand-danger-light">*</span>
                             </label>
                             <input
+                                id="question-title"
                                 v-model="form.title"
                                 type="text"
                                 placeholder="Contoh: Mengapa perintah cd .. membawa saya ke root bukannya folder sebelumnya?"
@@ -186,10 +220,11 @@ const filteredQuestions = computed(() => {
 
                         <!-- Isi Pertanyaan -->
                         <div>
-                            <label class="block text-xs font-semibold text-text-muted uppercase tracking-wider mb-1.5">
+                            <label for="question-body" class="block text-xs font-semibold text-text-muted uppercase tracking-wider mb-1.5">
                                 Rincian Pertanyaan & Konteks <span class="text-brand-danger dark:text-brand-danger-light">*</span>
                             </label>
                             <textarea
+                                id="question-body"
                                 v-model="form.body"
                                 rows="5"
                                 placeholder="Jelaskan apa yang Anda coba jalankan, hasil yang diharapkan, pesan kesalahan yang muncul, atau letak kebingungan Anda..."
@@ -236,12 +271,14 @@ const filteredQuestions = computed(() => {
             <div class="bg-surface-card p-4 rounded-xl border border-border flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
                 <!-- Search Box -->
                 <div class="relative flex-1 max-w-md">
-                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-text-muted">
+                    <label for="forum-search" class="sr-only">Cari pertanyaan diskusi</label>
+                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-text-muted" aria-hidden="true">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                         </svg>
                     </span>
                     <input
+                        id="forum-search"
                         v-model="searchQuery"
                         type="text"
                         placeholder="Cari pertanyaan diskusi..."
@@ -250,14 +287,15 @@ const filteredQuestions = computed(() => {
                 </div>
 
                 <!-- Filter Chips -->
-                <div class="flex items-center gap-1.5 p-1 bg-surface-base rounded-lg border border-border">
+                <div class="flex items-center gap-1.5 p-1 bg-surface-base rounded-lg border border-border" role="group" aria-label="Filter diskusi">
                     <button
                         type="button"
                         @click="activeFilter = 'all'"
+                        :aria-pressed="activeFilter === 'all'"
                         class="px-3 py-1 text-xs font-semibold rounded transition-colors"
                         :class="[
                             activeFilter === 'all'
-                                ? 'bg-brand-primary text-surface-base'
+                                ? 'bg-brand-primary text-on-color font-bold'
                                 : 'text-text-muted hover:text-text-primary',
                         ]"
                     >
@@ -266,26 +304,28 @@ const filteredQuestions = computed(() => {
                     <button
                         type="button"
                         @click="activeFilter = 'resolved'"
+                        :aria-pressed="activeFilter === 'resolved'"
                         class="px-3 py-1 text-xs font-semibold rounded transition-colors"
                         :class="[
                             activeFilter === 'resolved'
-                                ? 'bg-brand-primary text-surface-base'
+                                ? 'bg-brand-primary text-on-color font-bold'
                                 : 'text-text-muted hover:text-text-primary',
                         ]"
                     >
-                        Terjawab ({{ resolvedCount }})
+                        Selesai ({{ resolvedCount }})
                     </button>
                     <button
                         type="button"
                         @click="activeFilter = 'unresolved'"
+                        :aria-pressed="activeFilter === 'unresolved'"
                         class="px-3 py-1 text-xs font-semibold rounded transition-colors"
                         :class="[
                             activeFilter === 'unresolved'
-                                ? 'bg-brand-primary text-surface-base'
+                                ? 'bg-brand-primary text-on-color font-bold'
                                 : 'text-text-muted hover:text-text-primary',
                         ]"
                     >
-                        Menunggu ({{ unresolvedCount }})
+                        Terbuka ({{ unresolvedCount }})
                     </button>
                 </div>
             </div>
@@ -310,16 +350,16 @@ const filteredQuestions = computed(() => {
                                         <svg class="w-3.5 h-3.5 text-brand-primary dark:text-brand-primary-light" fill="currentColor" viewBox="0 0 20 20">
                                             <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
                                         </svg>
-                                        Terjawab
+                                        Selesai
                                     </span>
                                     <span
                                         v-else
-                                        class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-mono text-[11px] font-semibold bg-brand-secondary/10 text-brand-secondary dark:text-brand-secondary-light border border-brand-secondary/30"
+                                        class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-mono text-[11px] font-semibold bg-brand-secondary/10 text-brand-secondary-light border border-brand-secondary/30"
                                     >
-                                        <svg class="w-3.5 h-3.5 text-brand-secondary dark:text-brand-secondary-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <svg class="w-3.5 h-3.5 text-brand-secondary-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                                         </svg>
-                                        Menunggu Jawaban
+                                        Terbuka
                                     </span>
 
                                     <span class="text-text-dim">•</span>
@@ -353,15 +393,18 @@ const filteredQuestions = computed(() => {
                 </Link>
             </div>
 
-            <!-- Empty State jika belum ada pertanyaan sama sekali atau hasil pencarian nihil (UI-02) -->
+            <!-- Empty State: tanpa pertanyaan (UI-02), pencarian nihil, atau filter nihil -->
             <EmptyState
                 v-else
                 icon="forum"
-                :title="searchQuery ? 'Pertanyaan Tidak Ditemukan' : 'Belum Ada Diskusi Pada Pelajaran Ini'"
-                :description="searchQuery ? 'Coba gunakan kata kunci pencarian yang lain atau bersihkan filter.' : 'Jadilah yang pertama mengajukan pertanyaan atau memulai diskusi untuk membantu proses belajar teman-teman lainnya!'"
+                :title="emptyState.title"
+                :description="emptyState.description"
             >
-                <template #action v-if="!searchQuery && !isAsking">
-                    <AppButton variant="primary" size="md" @click="isAsking = true">
+                <template #action v-if="isFiltering || !isAsking">
+                    <AppButton v-if="isFiltering" variant="secondary" size="md" @click="resetFilters">
+                        Tampilkan Semua Diskusi
+                    </AppButton>
+                    <AppButton v-else-if="!isAsking" variant="primary" size="md" @click="isAsking = true">
                         + Ajukan Pertanyaan Pertama
                     </AppButton>
                 </template>

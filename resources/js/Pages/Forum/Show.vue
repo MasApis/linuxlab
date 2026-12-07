@@ -103,7 +103,7 @@ const markBestAnswer = (answer: Answer) => {
                             <div>
                                 <div class="flex items-center gap-2">
                                     <span class="font-bold text-ink text-sm sm:text-base">{{ question.user.name }}</span>
-                                    <span class="text-xs font-mono text-text-dim">@{{ question.user.username }}</span>
+                                    <span class="text-xs font-mono text-text-muted">@{{ question.user.username }}</span>
                                     <span
                                         v-if="question.is_owner"
                                         class="px-2 py-0.5 rounded text-[10px] font-mono bg-brand-primary/10 text-brand-primary-light border border-brand-primary/30"
@@ -126,16 +126,16 @@ const markBestAnswer = (answer: Answer) => {
                                 <svg class="w-4 h-4 text-brand-primary dark:text-brand-primary-light" fill="currentColor" viewBox="0 0 20 20">
                                     <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
                                 </svg>
-                                Terselesaikan
+                                Selesai
                             </span>
                             <span
                                 v-else
-                                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-semibold bg-brand-secondary/10 text-brand-secondary dark:text-brand-secondary-light border border-brand-secondary/30"
+                                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-semibold bg-brand-secondary/10 text-brand-secondary-light border border-brand-secondary/30"
                             >
-                                <svg class="w-4 h-4 text-brand-secondary dark:text-brand-secondary-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg class="w-4 h-4 text-brand-secondary-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
-                                Menunggu Jawaban
+                                Terbuka
                             </span>
                         </div>
                     </div>
@@ -217,7 +217,7 @@ const markBestAnswer = (answer: Answer) => {
                                 <div>
                                     <div class="flex items-center gap-1.5">
                                         <span class="font-bold text-ink text-xs sm:text-sm">{{ ans.user.name }}</span>
-                                        <span class="text-[11px] font-mono text-text-dim">@{{ ans.user.username }}</span>
+                                        <span class="text-[11px] font-mono text-text-muted">@{{ ans.user.username }}</span>
                                         <span
                                             v-if="ans.is_own_answer"
                                             class="px-1.5 py-0.2 rounded text-[10px] font-mono bg-surface-elevated text-text-muted border border-border"
@@ -262,7 +262,7 @@ const markBestAnswer = (answer: Answer) => {
                                     class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all"
                                     :class="[
                                         ans.has_voted
-                                            ? 'bg-brand-primary text-surface-base shadow-sm'
+                                            ? 'bg-brand-primary text-on-color shadow-sm'
                                             : ans.is_own_answer
                                                 ? 'bg-surface-elevated text-text-dim cursor-not-allowed border border-border'
                                                 : 'bg-surface-elevated hover:bg-brand-primary/10 hover:text-brand-primary-light text-text-muted border border-border active:scale-95',
@@ -272,16 +272,16 @@ const markBestAnswer = (answer: Answer) => {
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5" />
                                     </svg>
                                     <span>{{ ans.has_voted ? 'Di-upvote' : 'Upvote' }}</span>
-                                    <span class="ml-1 px-1.5 py-0.2 rounded-full tabular-nums text-[11px] font-bold bg-black/20">
+                                    <span class="ml-1 tabular-nums text-[11px] font-bold">
                                         {{ ans.votes_count }}
                                     </span>
                                 </button>
-                                <span v-if="ans.is_own_answer" class="text-[11px] text-text-dim italic">
+                                <span v-if="ans.is_own_answer" class="text-[11px] text-text-muted italic">
                                     (Jawaban milik Anda)
                                 </span>
                             </div>
 
-                            <span class="text-xs text-text-dim font-mono">
+                            <span class="text-xs text-text-muted font-mono">
                                 #{{ ans.id }}
                             </span>
                         </div>
@@ -306,7 +306,9 @@ const markBestAnswer = (answer: Answer) => {
 
                     <form @submit.prevent="submitAnswer" class="space-y-4">
                         <div>
+                            <label for="answer-body" class="sr-only">Jawaban Anda</label>
                             <textarea
+                                id="answer-body"
                                 v-model="answerForm.body"
                                 rows="4"
                                 placeholder="Tuliskan solusi, penjelasan langkah demi langkah, atau perintah alternatif yang dapat membantu penanya..."
