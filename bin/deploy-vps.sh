@@ -93,14 +93,18 @@ say "1/16  Memasang paket sistem"
 apt-get update -qq
 apt-get -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold upgrade
 apt-get install -y nginx git curl unzip ca-certificates util-linux openssl dnsutils \
-    mysql-server docker.io certbot python3-certbot-nginx \
-    php8.3-fpm php8.3-cli php8.3-mysql php8.3-mbstring php8.3-xml php8.3-curl \
-    php8.3-zip php8.3-gd php8.3-intl php8.3-bcmath
+    mysql-server docker.io certbot python3-certbot-nginx software-properties-common
+# Ubuntu 24.04 hanya punya PHP 8.3; dependensi (pest) butuh 8.4, jadi ambil dari PPA ondrej.
+add-apt-repository -y ppa:ondrej/php
+apt-get update -qq
+apt-get install -y php8.4-fpm php8.4-cli php8.4-mysql php8.4-mbstring php8.4-xml php8.4-curl \
+    php8.4-zip php8.4-gd php8.4-intl php8.4-bcmath
+update-alternatives --set php /usr/bin/php8.4
 
 say "2/16  Node.js 22 & Composer"
 curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
 apt-get install -y nodejs
-PHP_BIN=$(command -v php8.3)
+PHP_BIN=$(command -v php8.4)
 command -v php >/dev/null || ln -sf "$PHP_BIN" /usr/local/bin/php
 curl -fsSL https://getcomposer.org/installer -o /tmp/composer-setup.php
 "$PHP_BIN" /tmp/composer-setup.php --install-dir=/usr/local/bin --filename=composer --quiet
@@ -109,8 +113,8 @@ rm -f /tmp/composer-setup.php
 say "3/16  Docker & izin web server"
 systemctl enable --now docker
 usermod -aG docker www-data
-systemctl enable --now php8.3-fpm
-systemctl restart php8.3-fpm
+systemctl enable --now php8.4-fpm
+systemctl restart php8.4-fpm
 
 say "4/16  Mengambil kode LinuxLab"
 mkdir -p /var/www
@@ -292,7 +296,7 @@ server {
     error_page 404 /index.php;
 
     location ~ \.php$ {
-        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+        fastcgi_pass unix:/run/php/php8.4-fpm.sock;
         fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
         fastcgi_param HTTPS $https if_not_empty;
         include fastcgi_params;
@@ -326,7 +330,7 @@ server {
     }
 
     location ~ \.php$ {
-        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+        fastcgi_pass unix:/run/php/php8.4-fpm.sock;
         fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
         include fastcgi_params;
     }
@@ -341,7 +345,7 @@ systemctl reload nginx
 say "15/16 Menjadwalkan pembersih sesi terminal"
 cat > /etc/cron.d/linuxlab <<CRON
 # Pembersih container terminal kedaluwarsa (jadwal Laravel)
-* * * * * www-data cd /var/www/linuxlab && /usr/bin/php8.3 artisan schedule:run >/dev/null 2>&1
+* * * * * www-data cd /var/www/linuxlab && /usr/bin/php8.4 artisan schedule:run >/dev/null 2>&1
 CRON
 chmod 644 /etc/cron.d/linuxlab
 systemctl enable --now cron
@@ -379,7 +383,7 @@ echo "=================================================="
 echo " Selesai."
 echo "   Buka        : $SCHEME://$DOMAIN"
 echo "   Login admin : $ADMIN_EMAIL"
-echo "   Cek status  : systemctl status linuxlab-gateway nginx php8.3-fpm mysql docker"
+echo "   Cek status  : systemctl status linuxlab-gateway nginx php8.4-fpm mysql docker"
 echo "   Log aplikasi: tail -f $APP_DIR/storage/logs/laravel.log"
 echo "=================================================="
 REMOTE

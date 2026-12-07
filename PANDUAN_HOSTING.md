@@ -92,9 +92,18 @@ Jalankan perintah berikut satu per satu di server VPS Anda:
 apt install -y nginx git curl unzip
 ```
 
-### B. Pasang PHP 8.2/8.3 Beserta Ekstensi yang Dibutuhkan
+### B. Pasang PHP 8.4 Beserta Ekstensi yang Dibutuhkan
+Ubuntu 24.04 bawaan hanya menyediakan PHP 8.3, sedangkan proyek ini butuh PHP 8.4. Ambil dari PPA resmi `ondrej/php`:
 ```bash
-apt install -y php-fpm php-mysql php-mbstring php-xml php-curl php-zip php-gd php-cli
+apt install -y software-properties-common
+add-apt-repository -y ppa:ondrej/php
+apt update
+apt install -y php8.4-fpm php8.4-cli php8.4-mysql php8.4-mbstring php8.4-xml \
+    php8.4-curl php8.4-zip php8.4-gd php8.4-intl php8.4-bcmath
+
+# Pastikan perintah `php` memakai versi 8.4
+update-alternatives --set php /usr/bin/php8.4
+php -v
 ```
 
 ### C. Pasang Composer (Manajer Paket PHP)
@@ -103,9 +112,9 @@ curl -sS https://getcomposer.org/installer | php
 mv composer.phar /usr/local/bin/composer
 ```
 
-### D. Pasang Node.js & NPM (Versi 20 LTS)
+### D. Pasang Node.js & NPM (Versi 22 LTS)
 ```bash
-curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
 apt install -y nodejs
 ```
 
@@ -241,8 +250,12 @@ WebSocket Terminal Gateway adalah jembatan yang menghubungkan ketikan browser mu
 ```bash
 cd /var/www/linuxlab
 
-# Jalankan gateway dengan PM2 (secret dibaca otomatis dari .env via TERMINAL_GATEWAY_SECRET)
-pm2 start bin/terminal-gateway.mjs --name "linuxlab-gateway"
+# Jalankan gateway dengan PM2.
+# APP_INTERNAL_URL: alamat internal Laravel (blok Nginx 127.0.0.1:8080 di Langkah 5) untuk verifikasi token.
+# TERMINAL_WS_HOST: gateway hanya mendengarkan di localhost; browser masuk lewat Nginx /ws/terminal.
+# Secret tetap dibaca otomatis dari .env via TERMINAL_GATEWAY_SECRET.
+APP_INTERNAL_URL=http://127.0.0.1:8080 TERMINAL_WS_HOST=127.0.0.1 \
+    pm2 start bin/terminal-gateway.mjs --name "linuxlab-gateway"
 
 # Simpan agar otomatis hidup saat server di-reboot
 pm2 save
@@ -293,7 +306,7 @@ server {
 
     # 2. Penanganan Eksekusi Script PHP
     location ~ \.php$ {
-        fastcgi_pass unix:/var/run/php/php-fpm.sock;
+        fastcgi_pass unix:/run/php/php8.4-fpm.sock;
         fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
         include fastcgi_params;
         fastcgi_hide_header X-Powered-By;
@@ -315,8 +328,26 @@ server {
         deny all;
     }
 }
+
+# Blok internal (hanya 127.0.0.1) agar gateway WebSocket bisa memverifikasi
+# token sesi ke Laravel tanpa lewat internet. Jangan diubah ke 0.0.0.0.
+server {
+    listen 127.0.0.1:8080;
+    root /var/www/linuxlab/public;
+    index index.php;
+
+    location / {
+        try_files $uri /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        fastcgi_pass unix:/run/php/php8.4-fpm.sock;
+        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+        include fastcgi_params;
+    }
+}
 ```
-*(Catatan: jika versi PHP Anda adalah PHP 8.3, ganti baris fastcgi_pass menjadi `unix:/var/run/php/php8.3-fpm.sock` jika diperlukan).*
+*(Catatan: baris `fastcgi_pass` mengikuti PHP 8.4; jika versi PHP Anda berbeda, sesuaikan nama socket-nya, mis. `php8.3-fpm.sock`).*
 
 Aktifkan konfigurasi Nginx tersebut:
 ```bash
