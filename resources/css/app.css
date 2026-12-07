@@ -47,6 +47,7 @@
         --surface-highest: 229 229 229;
         --border-subtle: 238 238 238;
         --border: 229 229 229;
+        --border-input: 143 143 143;
         --border-focus: 212 212 212;
         --text-primary: 75 75 75;
         --text-secondary: 107 107 107;
@@ -102,6 +103,7 @@
         --surface-highest: 58 72 93;
         --border-subtle: 48 61 81;
         --border: 67 82 105;
+        --border-input: 105 121 147;
         --border-focus: 105 121 147;
         --text-primary: 229 231 235;
         --text-secondary: 203 213 225;

@@ -110,7 +110,7 @@ withDefaults(defineProps<Props>(), {
         </h3>
 
         <!-- Description -->
-        <p class="text-xs text-text-muted mt-1.5 max-w-sm leading-relaxed">
+        <p class="text-xs text-text-secondary mt-1.5 max-w-sm leading-relaxed">
             {{ description }}
         </p>
 
