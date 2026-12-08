@@ -40,6 +40,7 @@ const isLinkActive = (link: { name: string; href: string }) => {
 <template>
     <div class="min-h-screen bg-surface-base text-text-primary flex flex-col font-sans">
         <!-- Top Navbar -->
+        <!-- sticky: drawer menu menempel di bawah header, tidak mendorong konten -->
         <header class="sticky top-0 z-40 bg-surface-card/95 backdrop-blur-md border-b-2 border-border">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
                 <!-- Brand / Logo & Main Nav -->
@@ -170,7 +171,7 @@ const isLinkActive = (link: { name: string; href: string }) => {
             <div
                 v-if="mobileMenuOpen"
                 id="user-mobile-menu"
-                class="lg:hidden max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-border bg-surface-card px-4 pt-2 pb-4 space-y-1"
+                class="absolute inset-x-0 top-full lg:hidden max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-b border-border bg-surface-card shadow-lg px-4 pt-2 pb-4 space-y-1"
             >
                 <Link
                     v-for="link in navLinks"
