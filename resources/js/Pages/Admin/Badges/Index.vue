@@ -250,7 +250,7 @@ const confirmDeleteBadge = () => {
                     </div>
 
                     <form @submit.prevent="submitBadge" class="space-y-4">
-                        <div class="grid grid-cols-4 gap-3">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                             <div>
                                 <label class="block text-xs font-semibold text-text-primary mb-1">Ikon / Simbol</label>
                                 <div class="flex items-center gap-2">

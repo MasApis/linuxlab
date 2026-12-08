@@ -186,7 +186,7 @@ const user = page.props.auth?.user as { name?: string; username?: string; email?
 
             <!-- Modul Cards Section (FR-PROG-03) -->
             <div class="space-y-4">
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <h2 class="font-display text-xl font-bold text-ink">
                             Modul Pembelajaran

@@ -221,7 +221,7 @@ defineProps<Props>();
 
             <!-- Riwayat Percobaan Latihan (FR-EX-04) -->
             <div class="space-y-4">
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <h2 class="font-display text-xl font-bold text-ink">
                             Riwayat Percobaan Latihan

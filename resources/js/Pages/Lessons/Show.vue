@@ -359,7 +359,7 @@ const formattedContent = computed(() => {
                     </AppCard>
 
                     <!-- Navigation Next/Previous Buttons -->
-                    <div class="flex items-center justify-between pt-4 border-t border-border/60">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-border/60">
                         <div>
                             <Link
                                 v-if="previousLesson"
@@ -391,7 +391,7 @@ const formattedContent = computed(() => {
                 </article>
 
                 <!-- Right Column: Sidebar (Cheat Sheet & Practice CTA) (4 cols) -->
-                <aside class="lg:col-span-4 sticky top-20 space-y-6">
+                <aside class="lg:col-span-4 lg:sticky lg:top-20 space-y-6">
                     <!-- Primary Practice CTA Card -->
                     <AppCard class="border-brand-primary/40 bg-gradient-to-b from-brand-primary/10 to-surface-card p-5 space-y-4">
                         <div class="space-y-1">

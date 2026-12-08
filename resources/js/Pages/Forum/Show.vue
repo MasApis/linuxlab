@@ -110,7 +110,7 @@ const markBestAnswer = (answer: Answer) => {
                                 {{ question.user.name.charAt(0).toUpperCase() }}
                             </div>
                             <div>
-                                <div class="flex items-center gap-2">
+                                <div class="flex flex-wrap items-center gap-2">
                                     <span class="font-bold text-ink text-sm sm:text-base">{{ question.user.name }}</span>
                                     <span class="text-xs font-mono text-text-muted">@{{ question.user.username }}</span>
                                     <span
@@ -160,7 +160,7 @@ const markBestAnswer = (answer: Answer) => {
                     </div>
 
                     <!-- Footer Kartu Pertanyaan -->
-                    <div class="flex items-center justify-between pt-2 text-xs text-text-muted">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs text-text-muted">
                         <span>{{ lesson.module.title }} · {{ lesson.title }}</span>
                         <Link
                             :href="route('forum.index', lesson.slug)"
@@ -213,13 +213,13 @@ const markBestAnswer = (answer: Answer) => {
                         </div>
 
                         <!-- Info Penulis Jawaban -->
-                        <div class="flex items-center justify-between gap-3 mb-3">
-                            <div class="flex items-center gap-2.5">
-                                <div class="w-8 h-8 rounded-full bg-surface-high border border-border flex items-center justify-center font-bold text-xs text-brand-primary-light">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                            <div class="flex min-w-0 items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-full bg-surface-high border border-border flex items-center justify-center font-bold text-xs text-brand-primary-light shrink-0">
                                     {{ ans.user.name.charAt(0).toUpperCase() }}
                                 </div>
-                                <div>
-                                    <div class="flex items-center gap-1.5">
+                                <div class="min-w-0">
+                                    <div class="flex flex-wrap items-center gap-1.5">
                                         <span class="font-bold text-ink text-xs sm:text-sm">{{ ans.user.name }}</span>
                                         <span class="text-xs font-mono text-text-muted">@{{ ans.user.username }}</span>
                                         <span

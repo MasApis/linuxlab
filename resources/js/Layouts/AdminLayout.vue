@@ -127,13 +127,14 @@ const logout = () => {
             ></div>
 
             <!-- Drawer Container -->
-            <div class="relative w-64 bg-surface-card border-r border-border flex flex-col z-10">
+            <div class="relative w-64 max-w-[85vw] bg-surface-card border-r border-border flex flex-col z-10">
                 <div class="h-16 px-6 border-b border-border flex items-center justify-between">
                     <AppLogo size="sm" href="/admin" />
                     <button
                         type="button"
                         @click="sidebarOpen = false"
-                        class="p-1 rounded-button text-text-muted hover:text-text-primary"
+                        class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-button text-text-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
+                        aria-label="Tutup menu admin"
                     >
                         <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />

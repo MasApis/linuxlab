@@ -101,12 +101,12 @@ const currentUser = computed(
                     <table class="w-full text-left text-sm">
                         <thead class="bg-surface-high text-text-dim border-b border-border uppercase tracking-wider text-xs">
                             <tr>
-                                <th class="px-5 py-3.5 text-center w-16">Rank</th>
-                                <th class="px-5 py-3.5">Pengguna</th>
-                                <th class="px-5 py-3.5 text-right">Total Skor</th>
-                                <th class="px-5 py-3.5 text-center">Latihan Selesai</th>
-                                <th class="px-5 py-3.5 text-center">Modul Selesai</th>
-                                <th class="px-5 py-3.5 text-center">Lencana</th>
+                                <th class="px-3 py-3.5 sm:px-5 text-center w-16">Rank</th>
+                                <th class="px-3 py-3.5 sm:px-5">Pengguna</th>
+                                <th class="px-3 py-3.5 sm:px-5 text-right">Total Skor</th>
+                                <th class="px-3 py-3.5 sm:px-5 text-center">Latihan Selesai</th>
+                                <th class="px-3 py-3.5 sm:px-5 text-center">Modul Selesai</th>
+                                <th class="px-3 py-3.5 sm:px-5 text-center">Lencana</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-border/60">
@@ -121,7 +121,7 @@ const currentUser = computed(
                                 ]"
                             >
                                 <!-- Rank Column -->
-                                <td class="px-5 py-4 text-center font-mono font-bold">
+                                <td class="px-3 py-4 sm:px-5 text-center font-mono font-bold">
                                     <span
                                         v-if="entry.rank === 1"
                                         class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-warning-surface text-warning-text border border-warning-border-strong text-xs font-bold shadow-sm"
@@ -149,7 +149,7 @@ const currentUser = computed(
                                 </td>
 
                                 <!-- User Name / Username (FR-LEAD-04: NO EMAIL) -->
-                                <td class="px-5 py-4">
+                                <td class="px-3 py-4 sm:px-5">
                                     <div class="flex items-center gap-3">
                                         <div
                                             class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs flex-shrink-0 border"
@@ -175,22 +175,22 @@ const currentUser = computed(
                                 </td>
 
                                 <!-- Total Score (FR-LEAD-02: Best score per exercise) -->
-                                <td class="px-5 py-4 text-right font-bold tabular-nums text-base" :class="entry.is_current_user ? 'text-brand-primary-light' : 'text-text-primary'">
+                                <td class="px-3 py-4 sm:px-5 text-right font-bold tabular-nums text-base" :class="entry.is_current_user ? 'text-brand-primary-light' : 'text-text-primary'">
                                     {{ entry.total_score }} <span class="text-xs text-text-dim font-normal">pts</span>
                                 </td>
 
                                 <!-- Exercises Count -->
-                                <td class="px-5 py-4 text-center font-mono text-xs text-text-muted">
+                                <td class="px-3 py-4 sm:px-5 text-center font-mono text-xs text-text-muted">
                                     {{ entry.correct_exercises_count }} latihan
                                 </td>
 
                                 <!-- Modules Count -->
-                                <td class="px-5 py-4 text-center font-mono text-xs text-text-muted">
+                                <td class="px-3 py-4 sm:px-5 text-center font-mono text-xs text-text-muted">
                                     {{ entry.completed_modules_count }} modul
                                 </td>
 
                                 <!-- Badges Count -->
-                                <td class="px-5 py-4 text-center tabular-nums text-xs text-brand-secondary-light">
+                                <td class="px-3 py-4 sm:px-5 text-center tabular-nums text-xs text-brand-secondary-light">
                                     {{ entry.badges_count }} lencana
                                 </td>
                             </tr>
