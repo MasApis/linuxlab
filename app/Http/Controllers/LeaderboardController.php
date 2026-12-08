@@ -23,7 +23,7 @@ class LeaderboardController extends Controller
         $leaderboard = $this->certificateService->getLeaderboard();
 
         $currentUserId = $currentUser?->id;
-        $currentUserRank = $currentUser ? $this->certificateService->getUserRank($currentUser) : null;
+        $currentUserRank = $currentUser ? $this->certificateService->getUserRank($currentUser, $leaderboard) : null;
 
         $rankings = $leaderboard->map(function ($entry) use ($currentUserId) {
             return [

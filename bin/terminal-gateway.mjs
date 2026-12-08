@@ -23,6 +23,10 @@ const SAFE_CONTAINER_ID = /^[a-zA-Z0-9][a-zA-Z0-9_.-]+$/;
 // Validasi ulang token sesi selama koneksi terbuka, agar pencabutan akses
 // (mis. akun dinonaktifkan admin) tidak menunggu koneksi ditutup pengguna.
 const RECHECK_INTERVAL_MS = parseInt(process.env.TERMINAL_RECHECK_INTERVAL_MS || '60000', 10);
+// Batasi koneksi bersamaan per token agar satu siswa tidak bisa membuka
+// ratusan shell sekaligus di host (SEC-TERM-08).
+const MAX_CONNECTIONS_PER_TOKEN = 3;
+const tokenConnections = new Map();
 
 /**
  * Validasi token sesi ke backend Laravel. Mengembalikan data sesi atau null.
@@ -109,6 +113,15 @@ server.on('upgrade', async (request, socket, head) => {
 wss.on('connection', (ws, request, sessionData) => {
     const containerId = sessionData.container_id;
     const userId = sessionData.user_id;
+    const token = sessionData.token;
+
+    const activeConnections = tokenConnections.get(token) || 0;
+    if (activeConnections >= MAX_CONNECTIONS_PER_TOKEN) {
+        console.warn(`[Gateway] Pengguna ${userId} melebihi batas koneksi per token, ditolak.`);
+        ws.close(1008, 'Too many connections');
+        return;
+    }
+    tokenConnections.set(token, activeConnections + 1);
 
     console.log(`[Gateway] Pengguna ${userId} terhubung ke container ${containerId}`);
 
@@ -225,6 +238,12 @@ wss.on('connection', (ws, request, sessionData) => {
 
     ws.on('close', () => {
         stopRecheck();
+        const remaining = (tokenConnections.get(token) || 1) - 1;
+        if (remaining > 0) {
+            tokenConnections.set(token, remaining);
+        } else {
+            tokenConnections.delete(token);
+        }
         console.log(`[Gateway] Sambungan WebSocket pengguna ${userId} terputus`);
         if (termProcess && !termProcess.killed) {
             termProcess.kill('SIGHUP');

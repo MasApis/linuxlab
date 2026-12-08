@@ -106,6 +106,31 @@ test('akun nonaktif ditolak saat mencoba login', function () {
     expect(session('errors')->get('login')[0])->toContain('dinonaktifkan');
 });
 
+test('batas percobaan login tidak bisa dilewati dengan menambahkan spasi', function () {
+    User::factory()->create([
+        'username' => 'budi_spasi',
+        'password' => 'password123',
+    ]);
+
+    // 5 percobaan salah dengan spasi berbeda-beda tetap memakai kunci throttle yang sama
+    for ($i = 0; $i < 5; $i++) {
+        $this->post('/login', [
+            'login' => 'budi_spasi'.str_repeat(' ', $i),
+            'password' => 'password-salah',
+        ])->assertSessionHasErrors('login');
+    }
+
+    // Percobaan ke-6 dengan spasi tetap ditolak oleh rate limiter
+    $response = $this->post('/login', [
+        'login' => 'budi_spasi   ',
+        'password' => 'password123',
+    ]);
+
+    $this->assertGuest();
+    $response->assertSessionHasErrors('login');
+    expect(session('errors')->get('login')[0])->toContain('Terlalu banyak percobaan');
+});
+
 test('pengguna dapat logout dan diarahkan ke halaman utama', function () {
     $user = User::factory()->create();
 

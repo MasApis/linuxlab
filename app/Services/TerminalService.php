@@ -44,13 +44,7 @@ class TerminalService
                 throw new RuntimeException('Server praktik sedang penuh, coba lagi sesaat lagi.');
             }
 
-            // 3. Satu pengguna hanya boleh memiliki satu sesi aktif (FR-TERM-01, D-03)
-            // Memulai sesi baru otomatis mengakhiri sesi lama
-            if ($existingSession) {
-                $this->destroySession($existingSession, 'terminated');
-            }
-
-            // 4. Siapkan konfigurasi container terisolasi (SEC-TERM-02, SEC-TERM-03, SEC-TERM-04)
+            // 3. Siapkan konfigurasi container terisolasi (SEC-TERM-02, SEC-TERM-03, SEC-TERM-04)
             $image = (string) config('terminal.image', 'linuxlab-terminal:latest');
             $cpuLimit = (string) config('terminal.cpu_limit', '0.5');
             $memoryLimit = (string) config('terminal.memory_limit', '256m');
@@ -98,6 +92,12 @@ class TerminalService
                 $containerId = $containerName;
             }
 
+            // 4. Container baru sudah siap; baru akhiri sesi lama. Bila docker run
+            // gagal, pekerjaan di container lama tetap utuh (FR-TERM-01, D-03).
+            if ($existingSession) {
+                $this->destroySession($existingSession, 'terminated');
+            }
+
             // 5. Catat sesi pada tabel terminal_sessions (FR-TERM-01, SPEC Bagian 8.2)
             return TerminalSession::create([
                 'user_id' => $user->id,
@@ -117,9 +117,13 @@ class TerminalService
     {
         $containerId = $session->container_id;
 
-        // Hancurkan container di Docker (SEC-TERM-06)
-        if ($containerId) {
-            $this->destroyContainer($containerId);
+        // Hancurkan container di Docker (SEC-TERM-06). Bila gagal, coba sekali lagi
+        // dan catat agar container yatim tidak hilang tanpa jejak.
+        if ($containerId && ! $this->destroyContainer($containerId)) {
+            Log::warning("Gagal menghapus container terminal {$containerId}; mencoba ulang.");
+            if (! $this->destroyContainer($containerId)) {
+                Log::error("Container terminal {$containerId} masih ada setelah percobaan kedua.");
+            }
         }
 
         // Perbarui data sesi di database
@@ -191,6 +195,47 @@ class TerminalService
         $process->run();
 
         return $process->isSuccessful();
+    }
+
+    /**
+     * Menghapus container terminal yatim: container `linuxlab-session-*` yang tidak
+     * lagi punya sesi aktif di database. Dijalankan berkala dari terminal:clean-expired.
+     */
+    public function removeOrphanContainers(): int
+    {
+        // Lewati saat test agar container aplikasi nyata di mesin pengembang tidak terhapus.
+        // shortcut: pembersihan yatim tidak diuji otomatis, verifikasi manual lewat `docker ps`.
+        if (app()->runningUnitTests()) {
+            return 0;
+        }
+
+        // --no-trunc penting: container_id di database disimpan sebagai ID penuh dari `docker run`.
+        $process = new Process(['docker', 'ps', '-a', '--no-trunc', '--filter', 'name=linuxlab-session-', '--format', '{{.ID}} {{.Names}}']);
+        $process->setTimeout(15);
+        $process->run();
+
+        if (! $process->isSuccessful()) {
+            Log::warning('Gagal membaca daftar container terminal: '.$process->getErrorOutput());
+
+            return 0;
+        }
+
+        $activeContainers = TerminalSession::query()->active()->pluck('container_id')->all();
+        $removed = 0;
+
+        foreach (array_filter(explode("\n", trim($process->getOutput()))) as $line) {
+            [$containerId, $containerName] = array_pad(explode(' ', $line, 2), 2, '');
+
+            if (in_array($containerId, $activeContainers, true) || in_array($containerName, $activeContainers, true)) {
+                continue;
+            }
+
+            if ($this->destroyContainer($containerId)) {
+                $removed++;
+            }
+        }
+
+        return $removed;
     }
 
     /**

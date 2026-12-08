@@ -71,7 +71,7 @@ class AdminExerciseController extends Controller
      */
     public function update(Request $request, Exercise $exercise): RedirectResponse
     {
-        $validated = $this->validateExercise($request, $exercise);
+        $validated = $this->validateExercise($request);
 
         $exercise->update($validated);
 
@@ -98,7 +98,7 @@ class AdminExerciseController extends Controller
      * @return array<string, mixed>
      * @throws ValidationException
      */
-    protected function validateExercise(Request $request, ?Exercise $exercise = null): array
+    protected function validateExercise(Request $request): array
     {
         $validated = $request->validate([
             'lesson_id' => ['required', 'exists:lessons,id'],

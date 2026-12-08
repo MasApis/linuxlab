@@ -121,6 +121,7 @@ class LoginRequest extends FormRequest
     {
         $identifier = $this->filled('login') ? (string) $this->input('login') : (string) $this->input('email');
 
-        return Str::transliterate(Str::lower($identifier).'|'.$this->ip());
+        // Pangkas spasi agar "budi", "budi ", dan "budi  " memakai kunci yang sama.
+        return Str::transliterate(Str::lower(trim($identifier)).'|'.$this->ip());
     }
 }

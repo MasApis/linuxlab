@@ -7,6 +7,8 @@ use App\Models\Module;
 use App\Models\ModuleProgress;
 use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 class CertificateService
@@ -56,12 +58,17 @@ class CertificateService
 
         $code = $this->generateUniqueCertificateCode();
 
-        return Certificate::create([
-            'user_id' => $user->id,
-            'recipient_name' => $user->name,
-            'certificate_code' => $code,
-            'issued_at' => now(),
-        ]);
+        try {
+            return Certificate::create([
+                'user_id' => $user->id,
+                'recipient_name' => $user->name,
+                'certificate_code' => $code,
+                'issued_at' => now(),
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            // Permintaan lain membuat sertifikat ini lebih dulu (UNIQUE user_id).
+            return Certificate::where('user_id', $user->id)->first();
+        }
     }
 
     /**
@@ -178,7 +185,7 @@ class CertificateService
      *
      * @return \Illuminate\Support\Collection<int, object>
      */
-    public function getLeaderboard()
+    public function getLeaderboard(): Collection
     {
         $bestScores = \Illuminate\Support\Facades\DB::table('exercise_attempts')
             ->select('user_id', 'exercise_id', \Illuminate\Support\Facades\DB::raw('MAX(score) as max_score'), \Illuminate\Support\Facades\DB::raw('MIN(created_at) as first_correct_at'))
@@ -227,13 +234,13 @@ class CertificateService
      * Mendapatkan posisi peringkat pengguna saat ini (FR-LEAD-03).
      * Mengembalikan null jika pengguna belum masuk peringkat (belum menyelesaikan latihan / admin).
      */
-    public function getUserRank(User $user): ?int
+    public function getUserRank(User $user, ?Collection $leaderboard = null): ?int
     {
         if ($user->role !== 'user' || ! $user->is_active) {
             return null;
         }
 
-        $leaderboard = $this->getLeaderboard();
+        $leaderboard ??= $this->getLeaderboard();
         $userRow = $leaderboard->firstWhere('user_id', $user->id);
 
         return $userRow ? (int) $userRow->rank : null;

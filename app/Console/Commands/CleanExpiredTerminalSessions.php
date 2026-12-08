@@ -29,8 +29,13 @@ class CleanExpiredTerminalSessions extends Command
         $this->info('Memeriksa dan membersihkan sesi terminal kedaluwarsa...');
 
         $cleanedCount = $terminalService->cleanExpiredSessions();
+        $orphanCount = $terminalService->removeOrphanContainers();
 
         $this->info("Berhasil membersihkan {$cleanedCount} sesi terminal kedaluwarsa.");
+
+        if ($orphanCount > 0) {
+            $this->info("Berhasil menghapus {$orphanCount} container terminal yatim.");
+        }
 
         return Command::SUCCESS;
     }

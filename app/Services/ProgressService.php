@@ -58,21 +58,16 @@ class ProgressService
 
         $isCompleted = ($totalExercises > 0 && $correctExercisesCount >= $totalExercises);
 
-        $progress = LessonProgress::firstOrNew([
-            'user_id' => $user->id,
-            'lesson_id' => $lesson->id,
-        ]);
+        // updateOrCreate aman terhadap dua permintaan bersamaan (UNIQUE user_id, lesson_id)
+        $progress = LessonProgress::updateOrCreate(
+            ['user_id' => $user->id, 'lesson_id' => $lesson->id],
+            ['status' => $isCompleted ? 'completed' : 'in_progress'],
+        );
 
-        if ($isCompleted) {
-            $progress->status = 'completed';
-            if (! $progress->completed_at) {
-                $progress->completed_at = now();
-            }
-        } else {
-            $progress->status = 'in_progress';
+        // Simpan waktu selesai pertama kali; jangan timpa bila sudah ada.
+        if ($isCompleted && ! $progress->completed_at) {
+            $progress->update(['completed_at' => now()]);
         }
-
-        $progress->save();
 
         return $isCompleted;
     }
@@ -115,14 +110,11 @@ class ProgressService
             }
         }
 
-        $moduleProgress = ModuleProgress::firstOrNew([
-            'user_id' => $user->id,
-            'module_id' => $module->id,
-        ]);
-
-        $moduleProgress->completion_percentage = $percentage;
-        $moduleProgress->status = $status;
-        $moduleProgress->save();
+        // updateOrCreate aman terhadap dua permintaan bersamaan (UNIQUE user_id, module_id)
+        ModuleProgress::updateOrCreate(
+            ['user_id' => $user->id, 'module_id' => $module->id],
+            ['completion_percentage' => $percentage, 'status' => $status],
+        );
 
         return $status === 'completed';
     }
