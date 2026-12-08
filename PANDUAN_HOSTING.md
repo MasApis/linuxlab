@@ -505,6 +505,8 @@ Langkah 4–6 adalah rutin. Dua langkah berikut **hanya dijalankan bila memang p
 | Hanya bila `package.json`/`package-lock.json` berubah | `sudo -u www-data env HOME=/var/www npm ci` |
 | Hanya bila ada file baru di `database/migrations/` | `sudo -u www-data php artisan migrate --force` |
 
+> **Bila rilis mengubah konfigurasi Nginx** (contoh: `access_log off` pada `/ws/terminal`): samakan `/etc/nginx/sites-available/linuxlab` dengan Bagian 7, lalu jalankan `sudo nginx -t && sudo systemctl reload nginx`. Perubahan file di repo **tidak** otomatis mengubah konfigurasi Nginx yang sedang berjalan.
+
 > **Jangan** menjalankan `php artisan migrate --seed` atau `migrate:fresh` di server produksi. Perintah itu mengisi/menghapus data contoh dan dapat menimpa database yang sedang dipakai.
 
 Cara memeriksa hasilnya:
