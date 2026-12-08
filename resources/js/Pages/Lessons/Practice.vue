@@ -444,17 +444,17 @@ onBeforeUnmount(() => {
             </div>
 
             <!-- Workspace 2 Kolom (Split Screen: Kiri 38%, Kanan 62%) Sesuai Wireframe Ergonomis -->
-            <div class="flex flex-col lg:flex-row gap-6 lg:gap-8 items-stretch" :class="{ 'fixed inset-0 z-50 bg-surface-base p-4': isFullscreen }">
+            <div class="flex flex-col lg:flex-row gap-6 lg:gap-8 items-stretch" :class="{ 'fixed inset-0 z-50 bg-surface-base': isFullscreen }">
                 <!-- PANEL KIRI: Latihan, Instruksi, Hint & Tombol Periksa (Ergonomis & Bernapas) -->
                 <aside class="w-full lg:w-[40%] xl:w-[37%] flex flex-col gap-5 justify-between" :class="{ 'hidden lg:flex': isFullscreen }">
                     <div class="flex flex-col gap-5">
                         <!-- Tab Pemilih Latihan (Jika ada lebih dari 1 latihan) -->
-                        <div v-if="exercisesList.length > 1" class="flex items-center gap-2 p-1.5 bg-surface-card rounded-xl border border-border">
+                        <div v-if="exercisesList.length > 1" class="flex items-center gap-2 p-1.5 bg-surface-card rounded-xl border border-border overflow-x-auto">
                             <button
                                 v-for="(ex, idx) in exercisesList"
                                 :key="ex.id"
                                 @click="selectExercise(idx)"
-                                class="flex-1 py-2 px-3 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-2"
+                                class="flex-1 shrink-0 min-w-[84px] whitespace-nowrap py-2 px-3 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-2"
                                 :class="[
                                     activeExerciseIndex === idx
                                         ? 'bg-brand-primary text-white shadow-md font-bold'
@@ -768,28 +768,28 @@ onBeforeUnmount(() => {
                 <section
                     class="w-full flex flex-col rounded-2xl overflow-hidden border border-border bg-console-terminal shadow-2xl transition-all"
                     :class="[
-                        isFullscreen ? 'fixed inset-4 z-50 h-[calc(100vh-2rem)]' : 'lg:w-[60%] xl:w-[63%] min-h-[600px] h-full flex-1'
+                        isFullscreen ? 'fixed inset-0 z-50 h-[100dvh]' : 'lg:w-[60%] xl:w-[63%] min-h-[420px] sm:min-h-[600px] h-full flex-1'
                     ]"
                 >
                     <!-- macOS/Linux Window Header Bar -->
-                    <div class="bg-on-color/5 px-4 py-3 flex items-center justify-between border-b border-on-color/10 select-none shrink-0">
-                        <div class="flex items-center gap-3">
-                            <div class="flex items-center gap-1.5">
+                    <div class="bg-on-color/5 px-3 sm:px-4 py-3 flex items-center justify-between gap-2 border-b border-on-color/10 select-none shrink-0">
+                        <div class="flex min-w-0 items-center gap-3">
+                            <div class="flex shrink-0 items-center gap-1.5">
                                 <button @click="endSession" title="Tutup / Akhiri Sesi" class="w-3 h-3 rounded-full bg-red-500/90 hover:opacity-80 transition-opacity cursor-pointer"></button>
                                 <button @click="resetSession" title="Reset Sesi" class="w-3 h-3 rounded-full bg-yellow-500/90 hover:opacity-80 transition-opacity cursor-pointer"></button>
                                 <button @click="toggleFullscreen" title="Layar Penuh" class="w-3 h-3 rounded-full bg-green-500/90 hover:opacity-80 transition-opacity cursor-pointer"></button>
                             </div>
-                            <div class="h-4 w-px bg-on-color/10"></div>
-                            <span class="font-mono text-xs text-white/60 flex items-center gap-1.5">
+                            <div class="h-4 w-px shrink-0 bg-on-color/10"></div>
+                            <span class="flex min-w-0 items-center gap-1.5 font-mono text-xs text-white/60">
                                 <span class="text-console-prompt">&gt;_</span>
-                                <span>bash — student@linuxlab: ~ (Ubuntu 22.04 LTS)</span>
+                                <span class="truncate">bash — student@linuxlab: ~ (Ubuntu 22.04 LTS)</span>
                             </span>
                         </div>
 
-                        <div class="flex items-center gap-2 text-white/40">
+                        <div class="flex shrink-0 items-center gap-2 text-white/40">
                             <button
                                 @click="clearTerminal"
-                                class="p-1.5 hover:text-console-prompt hover:bg-on-color/10 rounded-md transition-colors text-xs flex items-center gap-1.5"
+                                class="inline-flex min-h-9 min-w-9 items-center justify-center gap-1.5 rounded-md p-1.5 text-xs transition-colors hover:bg-on-color/10 hover:text-console-prompt"
                                 title="Bersihkan Layar Terminal (Ctrl + L)"
                             >
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -800,7 +800,7 @@ onBeforeUnmount(() => {
 
                             <button
                                 @click="toggleFullscreen"
-                                class="p-1.5 hover:text-console-prompt hover:bg-on-color/10 rounded-md transition-colors"
+                                class="inline-flex min-h-9 min-w-9 items-center justify-center rounded-md p-1.5 transition-colors hover:bg-on-color/10 hover:text-console-prompt"
                                 :title="isFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'"
                             >
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -812,7 +812,7 @@ onBeforeUnmount(() => {
                     </div>
 
                     <!-- Sub-Header: Indikator Status Koneksi Real-Time & Countdown Timer -->
-                    <div class="bg-black/30 px-4 py-2.5 border-b border-on-color/10 flex items-center justify-between text-xs font-mono shrink-0">
+                    <div class="bg-black/30 px-3 sm:px-4 py-2.5 border-b border-on-color/10 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-xs font-mono shrink-0">
                         <!-- Indikator Status Akurat (Tidak Macet di 'Menghubungkan') -->
                         <div class="flex items-center gap-2.5">
                             <span
@@ -871,7 +871,7 @@ onBeforeUnmount(() => {
                     </div>
 
                     <!-- xterm.js Terminal Canvas Component -->
-                    <div class="flex-1 w-full relative min-h-[440px] bg-console-terminal">
+                    <div class="flex-1 w-full relative min-h-[240px] sm:min-h-[440px] bg-console-terminal">
                         <Terminal
                             ref="terminalRef"
                             :wsToken="currentSession?.status === 'active' ? currentSession?.ws_token : null"
@@ -884,17 +884,17 @@ onBeforeUnmount(() => {
                     </div>
 
                     <!-- Footer Status Bar Terminal Sesuai Wireframe -->
-                    <div class="bg-on-color/5 px-4 py-2.5 border-t border-on-color/10 flex items-center justify-between text-xs font-mono text-white/50 select-none shrink-0">
-                        <div class="flex items-center gap-3">
-                            <span class="text-emerald-400/90 flex items-center gap-1.5">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                                <span>Container Sandbox Terisolasi (Ubuntu 22.04 LTS)</span>
+                    <div class="bg-on-color/5 px-3 sm:px-4 py-2.5 border-t border-on-color/10 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs font-mono text-white/50 select-none shrink-0">
+                        <div class="flex min-w-0 items-center gap-3">
+                            <span class="flex min-w-0 items-center gap-1.5 text-emerald-400/90">
+                                <span class="w-1.5 h-1.5 shrink-0 rounded-full bg-emerald-400"></span>
+                                <span class="truncate">Container Sandbox Terisolasi (Ubuntu 22.04 LTS)</span>
                             </span>
                             <span class="hidden sm:inline text-white/20">|</span>
                             <span class="hidden sm:inline">Shell: /bin/bash</span>
                         </div>
 
-                        <div class="flex items-center gap-4">
+                        <div class="hidden items-center gap-4 sm:flex">
                             <span class="hidden md:inline">User: student (non-root)</span>
                             <span class="hidden md:inline text-white/20">|</span>
                             <span class="text-[11px] text-white/60">
@@ -903,6 +903,23 @@ onBeforeUnmount(() => {
                         </div>
                     </div>
                 </section>
+            </div>
+
+            <!-- Aksi cepat di ponsel: tombol periksa selalu terjangkau saat menggulir terminal -->
+            <div
+                v-if="currentExercise"
+                class="lg:hidden sticky bottom-0 z-30 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3 bg-surface-base/95 backdrop-blur border-t border-border pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+            >
+                <AppButton
+                    variant="primary"
+                    size="lg"
+                    class="w-full justify-center font-bold text-sm"
+                    :loading="isChecking"
+                    :disabled="isChecking || !currentSession || currentSession.status !== 'active'"
+                    @click="checkAnswer"
+                >
+                    <span>Periksa Jawaban Saya</span>
+                </AppButton>
             </div>
         </div>
     </UserLayout>

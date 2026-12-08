@@ -30,7 +30,7 @@ defineProps<{
 
         <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-8 lg:py-10 flex items-center">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 w-full items-start">
-                <section class="lg:col-span-6 flex flex-col gap-5" aria-labelledby="auth-heading">
+                <section class="order-2 lg:order-1 lg:col-span-6 flex flex-col gap-5" aria-labelledby="auth-heading">
                     <div class="inline-flex w-max items-center rounded-xl bg-module-blue px-3 py-1.5 text-xs font-extrabold tracking-wide text-brand-tertiary-light">
                         TERMINAL 100% ONLINE DI BROWSER
                     </div>
@@ -51,8 +51,8 @@ defineProps<{
                             <span class="flex-1"></span>
                             <span class="font-mono text-xs text-white/50">bash — guest@linuxlab: ~</span>
                         </div>
-                        <div class="px-6 pt-5 pb-6 space-y-2.5 font-mono text-xs sm:text-[13px] leading-relaxed">
-                            <p class="text-console-prompt">$ curl -s https://linuxlab.id/init.sh | bash</p>
+                        <div class="px-6 pt-5 pb-6 space-y-2.5 font-mono text-xs sm:text-[13px] leading-relaxed overflow-x-auto">
+                            <p class="text-console-prompt whitespace-nowrap">$ curl -s https://linuxlab.id/init.sh | bash</p>
                             <p class="text-white/90">[✓] Mengalokasikan container Linux terisolasi...</p>
                             <p class="text-white/90">[✓] Menyiapkan modul &amp; lab interaktif</p>
                             <p class="text-white/90">[✓] Lingkungan aman: tidak memengaruhi OS lokal</p>
@@ -64,7 +64,7 @@ defineProps<{
                     </div>
                 </section>
 
-                <section class="lg:col-span-6 flex justify-center" aria-label="Formulir autentikasi">
+                <section class="order-1 lg:order-2 lg:col-span-6 flex justify-center" aria-label="Formulir autentikasi">
                     <div class="w-full max-w-md bg-surface-card border border-border rounded-panel p-5 sm:p-7 lg:p-8">
                         <div v-if="!hideTabs" class="grid grid-cols-2 p-1 bg-surface-high rounded-card mb-6 border border-border" aria-label="Pilih masuk atau daftar">
                             <Link

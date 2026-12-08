@@ -38,7 +38,8 @@ const initTerminal = () => {
     terminal = new Terminal({
         cursorBlink: true,
         cursorStyle: 'block',
-        fontSize: 14,
+        // Layar ponsel sempit: font lebih kecil agar baris perintah tidak terpotong.
+        fontSize: window.innerWidth < 640 ? 12 : 14,
         fontFamily: "'JetBrains Mono', 'Fira Code', 'Courier New', monospace",
         lineHeight: 1.25,
         theme: {
@@ -244,9 +245,9 @@ defineExpose({
 </script>
 
 <template>
-    <div class="relative w-full h-full flex flex-col min-h-[380px] bg-[#060e20]">
+    <div class="relative w-full h-full flex flex-col min-h-[280px] sm:min-h-[380px] bg-[#060e20]">
         <!-- Terminal Canvas Container -->
-        <div ref="terminalContainer" class="flex-1 w-full h-full p-2.5 overflow-hidden"></div>
+        <div ref="terminalContainer" class="flex-1 w-full h-full p-1.5 sm:p-2.5 overflow-hidden"></div>
 
         <!-- Connection overlay status spinner -->
         <div

@@ -18,6 +18,7 @@ const navLinks = [
 
 <template>
     <div class="min-h-screen bg-surface-base text-text-primary flex flex-col font-sans">
+        <!-- sticky: drawer menu menempel di bawah header, tidak mendorong konten -->
         <header class="sticky top-0 z-40 bg-surface-card border-b-2 border-border">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 flex items-center justify-between gap-3">
                 <AppLogo size="md" href="/" />
@@ -78,7 +79,7 @@ const navLinks = [
             <div
                 v-if="mobileMenuOpen"
                 id="public-mobile-menu"
-                class="lg:hidden border-b border-border bg-surface-card px-4 pt-2 pb-4 space-y-1"
+                class="absolute inset-x-0 top-full lg:hidden max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-b border-border bg-surface-card shadow-lg px-4 pt-2 pb-4 space-y-1"
             >
                 <Link
                     v-for="link in navLinks"

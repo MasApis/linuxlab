@@ -62,8 +62,8 @@ const totalLessons = computed(() =>
                         <span class="flex-1"></span>
                         <span class="font-mono text-xs text-white/50">bash — student@linuxlab: ~</span>
                     </div>
-                    <div class="px-6 pt-5 pb-6 space-y-2.5 font-mono text-[13px] leading-relaxed">
-                        <p class="text-console-prompt">$ curl -s https://linuxlab.id/init.sh | bash</p>
+                    <div class="px-6 pt-5 pb-6 space-y-2.5 font-mono text-[13px] leading-relaxed overflow-x-auto">
+                        <p class="text-console-prompt whitespace-nowrap">$ curl -s https://linuxlab.id/init.sh | bash</p>
                         <p class="text-white/90">[✓] Mengalokasikan container Linux terisolasi...</p>
                         <p class="text-white/90">[✓] Menyiapkan modul &amp; lab interaktif</p>
                         <p class="text-white/50">[✓] Lingkungan aman: tidak memengaruhi OS lokal</p>

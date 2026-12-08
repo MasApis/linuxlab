@@ -40,6 +40,7 @@ const isLinkActive = (link: { name: string; href: string }) => {
 <template>
     <div class="min-h-screen bg-surface-base text-text-primary flex flex-col font-sans">
         <!-- Top Navbar -->
+        <!-- sticky: drawer menu menempel di bawah header, tidak mendorong konten -->
         <header class="sticky top-0 z-40 bg-surface-card/95 backdrop-blur-md border-b-2 border-border">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
                 <!-- Brand / Logo & Main Nav -->
@@ -47,7 +48,7 @@ const isLinkActive = (link: { name: string; href: string }) => {
                     <AppLogo size="md" href="/dashboard" />
 
                     <!-- Desktop Nav Links -->
-                    <nav class="hidden md:flex items-center gap-1">
+                    <nav class="hidden lg:flex items-center gap-1">
                         <Link
                             v-for="link in navLinks"
                             :key="link.name"
@@ -134,12 +135,14 @@ const isLinkActive = (link: { name: string; href: string }) => {
                     </div>
 
                     <!-- Mobile Menu Button -->
-                    <div class="flex sm:hidden">
+                    <div class="flex lg:hidden">
                         <button
                             type="button"
                             @click="mobileMenuOpen = !mobileMenuOpen"
                             class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-button text-text-muted hover:text-text-primary hover:bg-surface-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
-                            aria-label="Buka atau tutup menu"
+                            :aria-expanded="mobileMenuOpen"
+                            aria-controls="user-mobile-menu"
+                            :aria-label="mobileMenuOpen ? 'Tutup menu' : 'Buka menu'"
                         >
                             <svg
                                 v-if="!mobileMenuOpen"
@@ -167,13 +170,14 @@ const isLinkActive = (link: { name: string; href: string }) => {
             <!-- Mobile Navigation Menu -->
             <div
                 v-if="mobileMenuOpen"
-                class="sm:hidden border-b border-border bg-surface-card px-4 pt-2 pb-4 space-y-1"
+                id="user-mobile-menu"
+                class="absolute inset-x-0 top-full lg:hidden max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-b border-border bg-surface-card shadow-lg px-4 pt-2 pb-4 space-y-1"
             >
                 <Link
                     v-for="link in navLinks"
                     :key="link.name"
                     :href="link.href"
-                    class="block px-3 py-2 text-sm font-medium rounded-button"
+                    class="flex min-h-11 items-center px-3 py-2 text-sm font-medium rounded-button focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
                     :class="[
                         isLinkActive(link)
                             ? 'text-brand-primary-light bg-surface-high'
@@ -192,7 +196,7 @@ const isLinkActive = (link: { name: string; href: string }) => {
                     <Link
                         v-if="user?.role === 'admin'"
                         href="/admin"
-                        class="block px-3 py-2 text-xs text-brand-primary dark:text-brand-primary-light font-medium rounded-button hover:bg-surface-elevated"
+                        class="flex min-h-11 items-center px-3 py-2 text-xs text-brand-primary dark:text-brand-primary-light font-medium rounded-button hover:bg-surface-elevated"
                         @click="mobileMenuOpen = false"
                     >
                         Panel Admin
@@ -200,7 +204,7 @@ const isLinkActive = (link: { name: string; href: string }) => {
 
                     <Link
                         href="/profile"
-                        class="block px-3 py-2 text-xs text-text-muted hover:text-text-primary rounded-button hover:bg-surface-elevated"
+                        class="flex min-h-11 items-center px-3 py-2 text-xs text-text-muted hover:text-text-primary rounded-button hover:bg-surface-elevated"
                         @click="mobileMenuOpen = false"
                     >
                         Profil Akun
@@ -209,7 +213,7 @@ const isLinkActive = (link: { name: string; href: string }) => {
                     <button
                         type="button"
                         @click="logout"
-                        class="w-full text-left px-3 py-2 text-xs text-brand-danger dark:text-brand-danger-light hover:bg-surface-elevated rounded-button"
+                        class="flex min-h-11 w-full items-center px-3 py-2 text-left text-xs text-brand-danger dark:text-brand-danger-light hover:bg-surface-elevated rounded-button"
                     >
                         Keluar
                     </button>
