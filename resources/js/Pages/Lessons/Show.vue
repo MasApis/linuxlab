@@ -377,35 +377,33 @@ const formattedContent = computed(() => {
                         </div>
                     </AppCard>
 
-                    <!-- Navigation Next/Previous Buttons -->
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-border/60">
-                        <div>
-                            <Link
-                                v-if="previousLesson"
-                                :href="route('lessons.show', [module.slug, previousLesson.slug])"
-                            >
-                                <AppButton variant="secondary" size="sm">
-                                    <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                                    </svg>
-                                    <span>{{ previousLesson.title }}</span>
-                                </AppButton>
-                            </Link>
-                        </div>
+                    <!-- Navigation Next/Previous Buttons (selalu berdampingan: kiri sebelumnya, kanan berikutnya) -->
+                    <div class="flex items-center justify-between gap-2 pt-4 border-t border-border/60">
+                        <Link
+                            v-if="previousLesson"
+                            :href="route('lessons.show', [module.slug, previousLesson.slug])"
+                            class="min-w-0"
+                        >
+                            <AppButton variant="secondary" size="sm" class="max-w-full">
+                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                                </svg>
+                                <span class="min-w-0 truncate">{{ previousLesson.title }}</span>
+                            </AppButton>
+                        </Link>
 
-                        <div>
-                            <Link
-                                v-if="nextLesson"
-                                :href="route('lessons.show', [module.slug, nextLesson.slug])"
-                            >
-                                <AppButton variant="primary" size="sm">
-                                    <span>{{ nextLesson.title }}</span>
-                                    <svg class="w-4 h-4 ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                                    </svg>
-                                </AppButton>
-                            </Link>
-                        </div>
+                        <Link
+                            v-if="nextLesson"
+                            :href="route('lessons.show', [module.slug, nextLesson.slug])"
+                            class="min-w-0 ml-auto"
+                        >
+                            <AppButton variant="primary" size="sm" class="max-w-full">
+                                <span class="min-w-0 truncate">{{ nextLesson.title }}</span>
+                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                </svg>
+                            </AppButton>
+                        </Link>
                     </div>
                 </article>
 
