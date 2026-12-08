@@ -270,6 +270,23 @@ const formattedContent = computed(() => {
                         </div>
                     </div>
 
+                    <!-- Cheatsheet Card (lessons.cheat_sheet) — referensi dibaca sebelum latihan -->
+                    <AppCard v-if="lesson.cheat_sheet" class="border-border space-y-3">
+                        <div class="flex items-center justify-between gap-2 pb-2 border-b border-border/60">
+                            <h3 class="text-sm font-bold text-ink flex items-center gap-2">
+                                <svg class="w-4 h-4 shrink-0 text-brand-tertiary dark:text-brand-tertiary-light" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                                <span>Cheat Sheet Cepat</span>
+                            </h3>
+                            <span class="shrink-0 text-[11px] font-mono text-brand-primary-light">
+                                Ringkasan
+                            </span>
+                        </div>
+
+                        <pre class="p-3 rounded-lg bg-surface-high border border-border/80 font-mono text-xs text-text-primary whitespace-pre-wrap leading-relaxed"><code>{{ lesson.cheat_sheet }}</code></pre>
+                    </AppCard>
+
                     <!-- Latihan Praktik Terikat Pelajaran Ini (FR-EX-01, FR-PROG-01) -->
                     <AppCard class="border-border space-y-4">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-border/60">
@@ -325,14 +342,14 @@ const formattedContent = computed(() => {
                             </div>
                         </div>
 
-                        <!-- CTA to Practice -->
-                        <div class="pt-2 flex justify-end">
-                            <Link :href="route('lessons.practice', lesson.slug)">
-                                <AppButton variant="primary" size="sm">
-                                    <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <!-- CTA to Practice: tombol penutup di bawah daftar latihan -->
+                        <div class="pt-2 flex">
+                            <Link :href="route('lessons.practice', lesson.slug)" class="block w-full sm:ml-auto sm:w-auto">
+                                <AppButton variant="primary" class="w-full justify-center font-semibold sm:ml-auto sm:w-auto">
+                                    <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
                                     </svg>
-                                    <span>Buka Terminal Praktik & Periksa Jawaban</span>
+                                    <span>Mulai Praktik</span>
                                 </AppButton>
                             </Link>
                         </div>
@@ -392,10 +409,10 @@ const formattedContent = computed(() => {
                     </div>
                 </article>
 
-                <!-- Right Column: Sidebar (Cheat Sheet & Practice CTA) (4 cols) -->
+                <!-- Right Column: Sidebar (Practice CTA & Lesson Nav) (4 cols) -->
                 <aside class="lg:col-span-4 lg:sticky lg:top-20 space-y-6">
-                    <!-- Primary Practice CTA Card -->
-                    <AppCard class="border-brand-primary/40 bg-gradient-to-b from-brand-primary/10 to-surface-card p-5 space-y-4">
+                    <!-- Primary Practice CTA Card (di HP tombol praktik ada di kartu latihan) -->
+                    <AppCard class="hidden lg:block border-brand-primary/40 bg-gradient-to-b from-brand-primary/10 to-surface-card p-5 space-y-4">
                         <div class="space-y-1">
                             <span class="text-xs font-mono font-bold text-brand-primary-light uppercase tracking-wider">
                                 Latihan Mandiri
@@ -420,25 +437,6 @@ const formattedContent = computed(() => {
                                 <span>Mulai Praktik</span>
                             </AppButton>
                         </Link>
-                    </AppCard>
-
-                    <!-- Cheatsheet Card (lessons.cheat_sheet) -->
-                    <AppCard v-if="lesson.cheat_sheet" class="border-border space-y-3">
-                        <div class="flex items-center justify-between pb-2 border-b border-border/60">
-                            <h3 class="text-sm font-bold text-ink flex items-center gap-2">
-                                <svg class="w-4 h-4 text-brand-tertiary dark:text-brand-tertiary-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                </svg>
-                                <span>Cheat Sheet Cepat</span>
-                            </h3>
-                            <span class="text-[11px] font-mono text-brand-primary-light">
-                                Ringkasan
-                            </span>
-                        </div>
-
-                        <div class="space-y-2">
-                            <pre class="p-3 rounded-lg bg-surface-high border border-border/80 font-mono text-xs text-text-primary whitespace-pre-wrap leading-relaxed"><code>{{ lesson.cheat_sheet }}</code></pre>
-                        </div>
                     </AppCard>
 
                     <!-- Lesson Navigation in Module -->
