@@ -50,6 +50,26 @@ const copyExampleCommands = async () => {
  * Menghandle heading (#, ##, ###), bold (**text**), inline code (`code`),
  * code block (``` ... ```), unordered list (- ), blockquote (>), hr (---), dan table sederhana.
  */
+const escapeHtml = (str: string) =>
+    str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+
+// Dipakai juga untuk instruksi latihan agar `code` tidak tampil sebagai backtick mentah.
+const parseInline = (text: string) => {
+    let escaped = escapeHtml(text);
+    // Inline code `code`
+    escaped = escaped.replace(/`([^`]+)`/g, '<code class="inline-block max-w-full overflow-x-auto align-bottom px-1.5 py-0.5 rounded bg-surface-base text-brand-primary-light font-mono text-xs border border-border/80 whitespace-nowrap">$1</code>');
+    // Bold **text**
+    escaped = escaped.replace(/\*\*([^*]+)\*\*/g, '<strong class="text-ink font-semibold">$1</strong>');
+    // Italic *text*
+    escaped = escaped.replace(/\*([^*]+)\*/g, '<em class="text-text-primary">$1</em>');
+    return escaped;
+};
+
 const formattedContent = computed(() => {
     const raw = props.lesson.content || '';
     const lines = raw.split('\n');
@@ -58,25 +78,6 @@ const formattedContent = computed(() => {
     let codeBlockContent = '';
     let inList = false;
     let inTable = false;
-
-    const escapeHtml = (str: string) =>
-        str
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#039;');
-
-    const parseInline = (text: string) => {
-        let escaped = escapeHtml(text);
-        // Inline code `code`
-        escaped = escaped.replace(/`([^`]+)`/g, '<code class="inline-block max-w-full overflow-x-auto align-bottom px-1.5 py-0.5 rounded bg-surface-base text-brand-primary-light font-mono text-xs border border-border/80 whitespace-nowrap">$1</code>');
-        // Bold **text**
-        escaped = escaped.replace(/\*\*([^*]+)\*\*/g, '<strong class="text-ink font-semibold">$1</strong>');
-        // Italic *text*
-        escaped = escaped.replace(/\*([^*]+)\*/g, '<em class="text-text-primary">$1</em>');
-        return escaped;
-    };
 
     for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
@@ -298,20 +299,21 @@ const formattedContent = computed(() => {
                                 class="p-3 rounded-lg border flex items-center justify-between gap-4 transition-colors"
                                 :class="ex.has_passed ? 'bg-brand-primary/5 border-brand-primary/30' : 'bg-surface-base border-border'"
                             >
-                                <div class="flex items-center gap-3">
+                                <div class="flex min-w-0 items-center gap-3">
                                     <div
                                         class="w-7 h-7 rounded-full flex items-center justify-center font-mono font-bold text-xs shrink-0 border"
                                         :class="ex.has_passed ? 'bg-brand-primary text-surface-base border-brand-primary' : 'bg-surface-elevated text-text-dim border-border'"
                                     >
                                         {{ ex.has_passed ? '✓' : index + 1 }}
                                     </div>
-                                    <div>
+                                    <div class="min-w-0">
                                         <h4 class="text-sm font-semibold text-ink">{{ ex.title }}</h4>
-                                        <p class="text-xs text-text-muted line-clamp-1">{{ ex.instruction }}</p>
+                                        <!-- eslint-disable-next-line vue/no-v-html -->
+                                        <p class="text-xs text-text-muted line-clamp-1" v-html="parseInline(ex.instruction)"></p>
                                     </div>
                                 </div>
 
-                                <div class="flex items-center gap-3 shrink-0">
+                                <div class="flex shrink-0 items-center gap-2 sm:gap-3">
                                     <span class="text-xs font-mono text-text-dim">{{ ex.points }} poin</span>
                                     <span
                                         class="text-[11px] font-semibold px-2 py-0.5 rounded font-mono"
