@@ -202,32 +202,6 @@ const formattedContent = computed(() => {
                 ]"
             />
 
-            <!-- Navigasi cepat antar pelajaran (layar sempit): pindah pelajaran tanpa menggulir ke bawah -->
-            <nav
-                v-if="moduleLessons.length > 1"
-                aria-label="Daftar pelajaran modul ini"
-                class="lg:hidden -my-2 overflow-x-auto"
-            >
-                <div class="flex w-max items-center gap-2 pb-1">
-                    <Link
-                        v-for="item in moduleLessons"
-                        :key="item.id"
-                        :href="route('lessons.show', [module.slug, item.slug])"
-                        class="inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
-                        :class="
-                            item.slug === lesson.slug
-                                ? 'border-brand-primary/40 bg-brand-primary/15 font-semibold text-brand-primary-light'
-                                : 'border-border bg-surface-card text-text-muted'
-                        "
-                        :aria-current="item.slug === lesson.slug ? 'page' : undefined"
-                    >
-                        <span class="font-mono">0{{ item.order }}</span>
-                        <span class="max-w-[10rem] truncate">{{ item.title }}</span>
-                        <span v-if="item.is_completed" class="text-[10px] text-brand-primary-light" aria-label="selesai">✓</span>
-                    </Link>
-                </div>
-            </nav>
-
             <!-- Main Content Area: 2 Columns Grid -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                 <!-- Left Column: Lesson Content (8 cols) -->
@@ -387,46 +361,41 @@ const formattedContent = computed(() => {
                     </AppCard>
 
                     <!-- Navigation Next/Previous Buttons -->
-                    <nav
-                        v-if="previousLesson || nextLesson"
-                        aria-label="Navigasi antar pelajaran"
-                        class="grid grid-cols-1 gap-3 border-t border-border/60 pt-4 sm:grid-cols-2"
-                    >
-                        <Link
-                            v-if="previousLesson"
-                            :href="route('lessons.show', [module.slug, previousLesson.slug])"
-                            class="group flex min-h-11 items-center gap-3 rounded-card border border-border bg-surface-card p-3 transition-colors hover:border-brand-primary/50 hover:bg-surface-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
-                        >
-                            <svg class="w-4 h-4 shrink-0 text-text-dim group-hover:text-brand-primary-light" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                            </svg>
-                            <span class="min-w-0">
-                                <span class="block font-mono text-[11px] uppercase tracking-wider text-text-dim">Sebelumnya</span>
-                                <span class="block truncate text-sm font-semibold text-ink">{{ previousLesson.title }}</span>
-                            </span>
-                        </Link>
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-border/60">
+                        <div>
+                            <Link
+                                v-if="previousLesson"
+                                :href="route('lessons.show', [module.slug, previousLesson.slug])"
+                            >
+                                <AppButton variant="secondary" size="sm">
+                                    <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                                    </svg>
+                                    <span>{{ previousLesson.title }}</span>
+                                </AppButton>
+                            </Link>
+                        </div>
 
-                        <Link
-                            v-if="nextLesson"
-                            :href="route('lessons.show', [module.slug, nextLesson.slug])"
-                            class="group flex min-h-11 items-center gap-3 rounded-card border border-border bg-surface-card p-3 transition-colors hover:border-brand-primary/50 hover:bg-surface-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary sm:flex-row-reverse sm:text-right"
-                            :class="{ 'sm:col-start-2': !previousLesson }"
-                        >
-                            <svg class="w-4 h-4 shrink-0 text-text-dim group-hover:text-brand-primary-light" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                            </svg>
-                            <span class="min-w-0 sm:ml-auto">
-                                <span class="block font-mono text-[11px] uppercase tracking-wider text-text-dim">Berikutnya</span>
-                                <span class="block truncate text-sm font-semibold text-ink">{{ nextLesson.title }}</span>
-                            </span>
-                        </Link>
-                    </nav>
+                        <div>
+                            <Link
+                                v-if="nextLesson"
+                                :href="route('lessons.show', [module.slug, nextLesson.slug])"
+                            >
+                                <AppButton variant="primary" size="sm">
+                                    <span>{{ nextLesson.title }}</span>
+                                    <svg class="w-4 h-4 ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                    </svg>
+                                </AppButton>
+                            </Link>
+                        </div>
+                    </div>
                 </article>
 
                 <!-- Right Column: Sidebar (Cheat Sheet & Practice CTA) (4 cols) -->
                 <aside class="lg:col-span-4 lg:sticky lg:top-20 space-y-6">
-                    <!-- Primary Practice CTA Card (di HP sudah ada tombol praktik di kartu latihan) -->
-                    <AppCard class="hidden lg:block border-brand-primary/40 bg-gradient-to-b from-brand-primary/10 to-surface-card p-5 space-y-4">
+                    <!-- Primary Practice CTA Card -->
+                    <AppCard class="border-brand-primary/40 bg-gradient-to-b from-brand-primary/10 to-surface-card p-5 space-y-4">
                         <div class="space-y-1">
                             <span class="text-xs font-mono font-bold text-brand-primary-light uppercase tracking-wider">
                                 Latihan Mandiri
@@ -472,8 +441,8 @@ const formattedContent = computed(() => {
                         </div>
                     </AppCard>
 
-                    <!-- Lesson Navigation in Module (di HP dipakai navigasi chip di atas halaman) -->
-                    <AppCard class="hidden lg:block border-border space-y-3">
+                    <!-- Lesson Navigation in Module -->
+                    <AppCard class="border-border space-y-3">
                         <h4 class="text-xs font-mono font-bold text-text-dim uppercase tracking-wider">
                             Daftar Pelajaran Modul Ini
                         </h4>
