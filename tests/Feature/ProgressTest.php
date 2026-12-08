@@ -100,7 +100,8 @@ test('pelajaran berstatus completed apabila seluruh latihan dijawab benar sekura
         ->where('lesson_id', $this->lesson1->id)
         ->first();
     expect($progressAfter->status)->toBe('completed')
-        ->and($progressAfter->completed_at)->not->toBeNull();
+        ->and($progressAfter->completed_at)->not->toBeNull()
+        ->and(LessonProgress::where('user_id', $user->id)->where('lesson_id', $this->lesson1->id)->count())->toBe(1);
 });
 
 test('persentase progres modul dihitung akurat berdasarkan pelajaran completed dan berstatus completed pada 100% (FR-PROG-02)', function () {
@@ -140,7 +141,8 @@ test('persentase progres modul dihitung akurat berdasarkan pelajaran completed d
 
     $mpFull = ModuleProgress::where('user_id', $user->id)->where('module_id', $this->module->id)->first();
     expect($mpFull->completion_percentage)->toBe(100)
-        ->and($mpFull->status)->toBe('completed');
+        ->and($mpFull->status)->toBe('completed')
+        ->and(ModuleProgress::where('user_id', $user->id)->where('module_id', $this->module->id)->count())->toBe(1);
 });
 
 test('tombol lanjutkan belajar mengarah ke pelajaran pertama yang belum selesai (FR-PROG-03)', function () {

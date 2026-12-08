@@ -250,6 +250,24 @@ test('pembuatan sesi menolak exercise_id yang tidak ada (422) dan latihan draf (
     expect(TerminalSession::where('exercise_id', $draftExercise->id)->exists())->toBeFalse();
 });
 
+test('sesi lama tetap utuh bila pembuatan container baru gagal (audit: urutan docker run)', function () {
+    $user = User::factory()->create();
+    $terminalService = app(TerminalService::class);
+
+    $session = $terminalService->createSession($user);
+    expect($session->fresh()->status)->toBe('active');
+
+    // Referensi image tidak valid -> docker run gagal sebelum sesi lama dihancurkan
+    config(['terminal.image' => 'Tidak_Ada:latest']);
+
+    expect(fn () => $terminalService->createSession($user))
+        ->toThrow(RuntimeException::class);
+
+    expect($session->fresh()->status)->toBe('active');
+    expect($terminalService->isContainerRunning($session->container_id))->toBeTrue();
+    expect(TerminalSession::where('user_id', $user->id)->where('status', 'active')->count())->toBe(1);
+});
+
 test('hapus akun menghancurkan container terminal miliknya (tanpa container yatim)', function () {
     $user = User::factory()->create();
     $terminalService = app(TerminalService::class);

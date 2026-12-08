@@ -58,16 +58,4 @@ class Answer extends Model
     {
         return $this->hasMany(AnswerVote::class);
     }
-
-    /**
-     * Memeriksa apakah pengguna telah meng-upvote jawaban ini.
-     */
-    public function isVotedBy(?User $user): bool
-    {
-        if (! $user) {
-            return false;
-        }
-
-        return $this->votes()->where('user_id', $user->id)->exists();
-    }
 }
